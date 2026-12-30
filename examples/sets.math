@@ -1,0 +1,48 @@
+# Settled by going through every case. One identity is true, the other is not.
+
+problem: Sharing out an intersection
+
+given:
+  let A, B, C be sets of things of one type
+
+decide: A intersect (B union C) = (A intersect B) union (A intersect C)
+
+answer: yes
+
+working:
+  go through every case: a thing is in A or not, in B or not, in C or not
+    in each of the 8 it is in both sides or in neither
+  so: the two sides are equal
+    by: two sets are equal when they have the same members
+
+support:
+  proved, by every case
+
+views:
+  regions: A, B, C, twice, with one side shaded in each
+
+
+problem: Taking away twice
+
+given:
+  let A, B, C be sets of things of one type
+
+decide: A minus (B minus C) = (A minus B) minus C
+
+answer: no
+  for instance: A = {1}, B = {}, C = {1}
+    where the left side is {1} and the right side is {}
+
+support:
+  proved, by example
+
+views:
+  regions: A, B, C, twice, with one side shaded in each
+    marks: where the two sides differ
+
+expect:
+  the two sides are equal exactly when A intersect C = {}
+
+refused:
+  answer: yes
+    because: with A = {1}, B = {} and C = {1} the two sides differ

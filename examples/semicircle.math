@@ -1,0 +1,47 @@
+# A theorem about points. Axes are chosen in the working, not in the problem.
+
+problem: The angle in a semicircle
+
+given:
+  let A, B, C be points of a plane
+  suppose A != B
+  let M be the midpoint of A and B
+  suppose the distance from M to C is the distance from M to A
+  suppose C != A and C != B
+
+decide: the angle ACB is a right angle
+
+answer: yes
+
+working:
+  choose axes so that M = (0, 0) and B = (r, 0), with r > 0
+    by: nothing given depends on the axes
+  so: A = (-r, 0)
+    by: M is the midpoint of A and B
+  let (p, q) be C
+  so: p^2 + q^2 = r^2
+    by: the distance from M to C is the distance from M to A
+  the dot product of A - C and B - C
+    = (-r - p)(r - p) + (-q)(-q)
+    = p^2 + q^2 - r^2
+    = 0
+  so: the angle ACB is a right angle
+    by: two directions, neither of length 0, are at right angles when their dot
+      product is 0
+
+support:
+  proved, by the working
+  without the working:
+    attested by Z3
+
+views:
+  figure: A, B, C, M, the circle with centre M through A, the segments AB, AC, BC,
+    and the angle ACB
+    moves: A and B anywhere, C along the circle
+
+refused:
+  without: suppose the distance from M to C is the distance from M to A
+    because: with M = (0, 0), B = (1, 0) and C = (0, 2) the angle is less than a
+      right angle
+  without: suppose C != A and C != B
+    because: the angle ACB needs C to differ from A and from B

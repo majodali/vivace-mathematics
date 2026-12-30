@@ -1,0 +1,18 @@
+# vivace-mathematics: session notes
+
+Read `docs/status.md` first, then `docs/charter.md` and `docs/model.md`.
+
+- Decisions on goals, scope, meaning and notation are the maintainer's. Put
+  options with their costs and a recommendation, and log the ruling in
+  `docs/decisions.md` (M1, M2, ...). Choices made while working are listed as
+  open to correction, never presented as settled.
+- Raise issues, contradictions and gaps when they are seen (M8).
+- Text with more than one reading is refused with a reason, never guessed at.
+- No solver is trusted. Say how far each claim is proved, by the names in
+  `docs/model.md` §7.
+- Check the mathematics of an example by machine before committing it, wrong
+  answers under `refused:` included.
+- The model comes first: a written or displayed form is a view of it (M5).
+- The model, the examples and later the code change together.
+- The other Vivace projects are read, never changed. Copied code keeps a header
+  that says where it came from.

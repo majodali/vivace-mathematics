@@ -1,0 +1,47 @@
+# A graph. The answer is no, by an argument, and again by trying every walk.
+
+problem: The seven bridges of Königsberg
+
+given:
+  let the lands be North, South, Island, East
+  let the bridges join
+    a, b: North and Island
+    c, d: South and Island
+    e: North and East
+    f: South and East
+    g: Island and East
+
+decide: there is a walk that crosses every bridge exactly once
+
+answer: no
+
+working:
+  suppose there is such a walk
+  so: each land has an even number of bridges, but for the two where the walk starts
+    and ends, if they differ
+    by: the walk comes to a land by one bridge and leaves it by another
+  so: at most two lands have an odd number of bridges
+  North has 3, South has 3, Island has 5, East has 3
+    by: counting
+  so: there is no such walk
+    by: four is more than two
+
+support:
+  proved, by the working
+  without the working:
+    proved, by every case
+
+views:
+  graph: the lands, joined by the bridges
+    marks: how many bridges each land has
+
+expect:
+  the longest walk that crosses no bridge twice crosses 6
+  with a bridge h: North and South
+    answer: yes
+      for instance: Island a North b Island c South d Island g East e North h South
+        f East
+
+refused:
+  answer: yes, by the walk North a Island b North e East g Island c South d Island
+    because: it does not cross f

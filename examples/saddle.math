@@ -1,0 +1,42 @@
+# Two variables, a surface in space, and a plane that touches it.
+
+problem: A saddle and the plane that touches it
+
+given:
+  let f(x, y) = x^2 - y^2 for all real x, y
+  let p, q be real numbers
+
+find: the plane z = u x + v y + w that touches the graph of f at x = p, y = q
+
+answer:
+  u = 2p, v = -2q, w = q^2 - p^2
+
+working:
+  the slope of f in x at (p, q) = 2p
+    by: calculation
+  the slope of f in y at (p, q) = -2q
+    by: calculation
+  so: u = 2p and v = -2q
+    cites: a plane that touches a smooth graph has its slopes at that point
+  so: w = q^2 - p^2
+    by: the plane meets the graph at x = p, y = q
+
+support:
+  right: proved, resting on a cited result
+  complete: proved, resting on a cited result
+
+views:
+  space: the graph of f and the plane, for x and y from -2 to 2
+    marks: the point where they touch, and the lines where they meet
+    moves: p and q from -2 to 2
+
+expect:
+  when p = 1 and q = 1/2: z = 2x - y - 3/4
+  f(x, y) - (u x + v y + w) = (x - p)^2 - (y - q)^2
+
+refused:
+  claim: the plane meets the graph at one point only
+    because: with p = 1 and q = 1/2 they also meet at x = 2, y = 3/2
+  claim: the graph stays on one side of the plane
+    because: with p = 1 and q = 1/2 it is above the plane at x = 2, y = 1/2 and
+      below it at x = 1, y = 3/2

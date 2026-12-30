@@ -1,0 +1,39 @@
+# Examples
+
+Nine files, chosen to pull the core model ([docs/model.md](../docs/model.md)) in
+different directions. The text is a **sketched** written view of the model, and
+nothing reads it yet.
+
+| Example | Branch | What it tests |
+|---|---|---|
+| [quadratic.math](quadratic.math) | Algebra | Cases on a parameter; where an expression is defined |
+| [two-equations.math](two-equations.math) | Algebra | Steps that add or lose solutions |
+| [open-box.math](open-box.math) | Calculus, geometry | The best value; two workings of different strength; linked 2D and 3D views |
+| [area-between.math](area-between.math) | Calculus | An exact value; true against worked out; cited results |
+| [semicircle.math](semicircle.math) | Geometry | Points without coordinates; choosing axes; a figure that moves |
+| [sets.math](sets.math) | Set theory | Going through every case; a case that breaks a claim |
+| [odd-numbers.math](odd-numbers.math) | Whole numbers | Induction; tested against proved |
+| [saddle.math](saddle.math) | Calculus, two variables | A surface and a plane in space |
+| [bridges.math](bridges.math) | Graphs | Types a problem declares; a graph diagram |
+
+`bridges.math` was not in the eight first proposed. It was added because graph
+diagrams were asked for (M6) and no example had one.
+
+## The parts of a file
+
+| Part | Holds |
+|---|---|
+| `given:` | `let` gives a name its type or its value. `suppose` states what is taken to hold |
+| `find:` or `decide:` | The question. `every` asks for all of them; `the` also claims there is just one |
+| `answer:` | The solutions, case by case; or yes, or no |
+| `working:` | Steps. Each says how it relates to the one before: `same`, `may add`, `may lose`, `so`, or `=` |
+| `support:` | How far each claim is proved. The tool would write this; here it is what we expect it to say |
+| `views:` | Pictures, and what moves in them |
+| `expect:` | Claims that must come out true |
+| `refused:` | Wrong answers and steps that must be refused, and why |
+
+## Checked so far
+
+The answers, the values and identities in the working, and the reasons under
+`refused:` were checked with SymPy, Z3 and small programs on 2026-12-30. The wording
+of the steps, and what `support:` expects, were checked by reading only.

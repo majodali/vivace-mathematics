@@ -1,0 +1,63 @@
+# A step can add a solution that is false, or lose one that is true.
+
+problem: Working that adds a solution
+
+find: every real x where sqrt(x + 6) = x
+
+answer:
+  x = 3
+
+working:
+  sqrt(x + 6) = x
+  may add: x + 6 = x^2
+    by: square both sides
+  same: (x - 3)(x + 2) = 0
+    by: take x + 6 from both sides, and factor
+  same: x = 3 or x = -2
+    by: a product is 0 when one of its parts is
+  try each:
+    x = 3 holds: sqrt(9) = 3
+    x = -2 fails: sqrt(4) = 2
+
+support:
+  right: proved, by calculation
+  complete: proved, by the working
+
+views:
+  plane: sqrt(x + 6) and x, against x, for x from -8 to 8
+    marks: the solutions
+
+expect:
+  the tool adds to the condition: x + 6 >= 0
+
+refused:
+  answer: x = 3, x = -2
+    because: at x = -2 the left side is 2 and the right side is -2
+  the first step, as `same`
+    because: x = -2 meets the second line and not the first
+
+
+problem: Working that loses a solution
+
+find: every real x where x^2 = 3x
+
+answer:
+  x = 0
+  x = 3
+
+working:
+  x^2 = 3x
+  may lose: x = 3
+    by: divide by x, which leaves out x = 0
+  try what was left out:
+    x = 0 holds: 0^2 = 3*0
+
+support:
+  right: proved, by calculation
+  complete: proved, by the working
+
+refused:
+  answer: x = 3
+    because: x = 0 also meets the condition
+  the first step, as `same`
+    because: x = 0 meets the first line and not the second

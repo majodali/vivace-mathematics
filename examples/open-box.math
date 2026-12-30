@@ -1,0 +1,57 @@
+# The best value, found by calculus and confirmed without it. Two linked pictures.
+
+problem: The largest open box
+about: Equal squares are cut from the corners of a sheet 12 by 12, and the sides
+  are folded up. The square has side x, so the box has height x.
+
+given:
+  let V(x) = x (12 - 2x)^2 for every real x with 0 < x < 6
+    about: the volume of the box
+
+find: every x where V(x) is largest
+
+answer:
+  x = 2
+
+working: by the slope
+  V'(x) = 12 (x - 2)(x - 6)
+    by: calculation
+  so: V'(x) > 0 for 0 < x < 2, and V'(x) < 0 for 2 < x < 6
+    by: the signs of its parts
+  so: V rises up to x = 2, and falls after it
+    cites: a function whose slope is above 0 through an interval rises there
+  so: V(x) is largest at x = 2, and nowhere else
+
+working: by a square
+  128 - V(x) = 4 (x - 2)^2 (8 - x)
+    by: calculation
+  so: V(x) <= 128
+    by: 8 - x > 0, and a square is not below 0
+  so: V(x) = 128 at x = 2, and nowhere else
+
+support:
+  right: proved, by the working "by a square"
+  complete: proved, by the working "by a square"
+  with the working "by the slope" alone:
+    right: proved, resting on a cited result
+    complete: proved, resting on a cited result
+  without any working:
+    right: attested by Z3
+    complete: attested by Z3
+
+views:
+  plane: V(x) against x, for x from 0 to 6
+    marks: the answer
+  space: the box with a base 12 - 2x by 12 - 2x and height x, open at the top
+  moves: x from 0 to 6, in both
+
+expect:
+  V(2) = 128
+
+refused:
+  answer: x = 2, x = 6
+    because: V is given for 0 < x < 6, and 6 is not less than 6
+  with V(x) for 0 < x < 1:
+    answer: x = 1
+      because: 1 is not less than 1. V(x) rises all the way, so it has no largest
+        value there, and the answer is none

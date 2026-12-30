@@ -1,0 +1,47 @@
+# True for every number tried is not the same as true for every number.
+
+problem: The sum of the first odd numbers
+
+decide: for every integer n >= 1, the sum of 2k - 1 for k from 1 to n is n^2
+
+answer: yes
+
+working: by induction on n
+  first, n = 1:
+    the sum of 2k - 1 for k from 1 to 1
+      = 1
+      = 1^2
+  next, from n to n + 1:
+    the sum of 2k - 1 for k from 1 to n + 1
+      = the sum of 2k - 1 for k from 1 to n, + 2(n + 1) - 1
+      = n^2 + 2n + 1
+        by: the claim for n
+      = (n + 1)^2
+
+support:
+  proved, by induction
+  without the working:
+    tested, for n from 1 to 100
+
+views:
+  cells: a square of n by n cells, in layers from one corner. Layer k has 2k - 1
+    cells
+    moves: n from 1 to 12
+
+
+problem: A formula for primes
+
+decide: for every integer n >= 0, n^2 + n + 41 is prime
+
+answer: no
+  for instance: n = 40, where it is 41^2
+
+support:
+  proved, by example
+
+expect:
+  tested for n from 0 to 39, it holds in every case
+
+refused:
+  answer: yes
+    because: at n = 40 it is 1681, which is 41 * 41

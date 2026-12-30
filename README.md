@@ -1,0 +1,17 @@
+# Vivace mathematics
+
+A prototype of a formal model of mathematics problems for
+[Vivace](https://github.com/majodali/vivace): what is given, what is asked, the
+answer, the working, how far each claim is proved, and pictures drawn from it.
+Algebra, calculus, geometry, set theory and other branches are vocabularies over
+one core.
+
+| | |
+|---|---|
+| [docs/status.md](docs/status.md) | Where the work stands and what is next. Read first |
+| [docs/charter.md](docs/charter.md) | Purpose, scope, use cases, order of work |
+| [docs/model.md](docs/model.md) | The core model, and the questions open on it |
+| [docs/decisions.md](docs/decisions.md) | The maintainer's rulings, M1 onward |
+| [examples/](examples/README.md) | Nine problem files, with the answers expected |
+
+There is no code yet.

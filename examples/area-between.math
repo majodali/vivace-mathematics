@@ -1,0 +1,37 @@
+# An exact value. True and worked out are two things.
+
+problem: The area between a line and a curve
+
+given:
+  let R be the set of real (x, y) with x^2 <= y <= x
+
+find: the area of R
+
+answer: 1/6
+
+working:
+  there is a y with (x, y) in R
+  same: x^2 <= x
+  same: 0 <= x <= 1
+    by: x^2 - x = x (x - 1), and the signs of its parts
+  so: the area of R
+    = the integral of x - x^2 for x from 0 to 1
+      cites: the area between two curves is the integral of the gap between them
+    = F(1) - F(0), where F(x) = x^2/2 - x^3/3 for every real x
+      by: F'(x) = x - x^2
+      cites: the fundamental theorem of calculus
+    = 1/6
+      by: calculation
+
+support:
+  right: proved, resting on two cited results
+
+views:
+  plane: R, with x and x^2 against x, for x from -1/2 to 3/2
+    moves: a strip of R at x, from 0 to 1
+
+refused:
+  answer: the integral of x - x^2 for x from 0 to 1
+    because: it equals the area, and is not worked out
+  answer: -1/6
+    because: an area is not below 0
