@@ -2,7 +2,7 @@
 
 Rulings by the maintainer. Numbered M, to keep them apart from the D, L and V of
 the other projects. M1 to M8 answer the first plan, M9 to M16 the first draft, and
-M17 to M19 the first trial. All of 2026-12-30.
+M17 to M19 the first trial. M20 came from a comparison with vivace-logic. All of 2026-12-30.
 
 ## M1. Problems first
 
@@ -93,6 +93,8 @@ diagrams." The first draft had one theorem of geometry and no construction.
 There is "no defined relationship" with vivace-logic. "Continue to borrow as needed. We may
 merge the two projects later."
 
+*Since replaced, as to the relationship:* M20.
+
 ## M16. LaTeX is not read
 
 "No need for reading LaTeX."
@@ -118,3 +120,15 @@ interactive stepwise operations." The charter did not say so before.
 
 *Under discussion:* the same operations for agents, as text. Proposed in
 [operations.md](operations.md).
+
+## M20. A defined relationship with vivace-logic
+
+The two projects stay apart, and neither depends on the other. Rules and recorded facts belong to
+logic; calculation, equations and figures belong here. They keep one table of words, borrow by
+copying, and name what would bring the question of merging back to the maintainer. The full text is
+kept in one place, `docs/mathematics.md` in [vivace-logic](https://github.com/majodali/vivace-logic).
+It is L20 there.
+
+*Chosen in writing it up, open to correction:* the words, and what is worth copying from logic
+first: the shape of its transformations for [operations.md](operations.md), and the design of its
+checker.

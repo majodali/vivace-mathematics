@@ -16,3 +16,6 @@ Read `docs/status.md` first, then `docs/charter.md` and `docs/model.md`.
 - The model, the examples and later the code change together.
 - The other Vivace projects are read, never changed. Copied code keeps a header
   that says where it came from.
+- vivace-logic is a separate project with an agreed boundary, words and way of
+  borrowing (M20): `docs/mathematics.md` there. Look there first when starting to
+  build, and list copied code in `docs/status.md`.

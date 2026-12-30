@@ -400,11 +400,11 @@ and not its value. The core cannot ask that yet, and no example needs it.
 - **Set theory is typed.** A set has members of one type, so `A in A` cannot be said.
   That suits sets as most of mathematics uses them. Set theory as a foundation, where
   everything is a set, comes later as a structure with its own axioms (M15).
-- **This goes beyond vivace-logic.** Its logic is first-order, over whole numbers.
-  Calculus needs functions and sets as values. Ideas are borrowed as needed: verdicts,
-  derivations, a separate checker, strategy apart. The two have no defined relationship,
-  and may be merged later (M15). That would be easier if both kept to the same words for
-  the same things.
+- **This goes beyond vivace-logic.** Its logic is first-order, and compares whole
+  numbers, dates and text without calculating. Calculus needs functions and sets as
+  values. Ideas are borrowed as needed: verdicts, derivations, a separate checker,
+  strategy apart. The two stay apart, with one table of words and an agreement on when
+  to ask again whether to merge (M20).
 - **There will be claims nobody can settle.** Whether two real expressions are equal is
   undecidable in general. The tool says "not known", and what it tried.
 

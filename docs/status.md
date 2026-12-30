@@ -21,6 +21,8 @@ A throwaway checker for the core's plain form was written for the trial only (M1
 Added in the maintainer's review: geometry problems and constructions, values that a problem defines for
 itself, and types of problem that carry defaults.
 
+The relationship with vivace-logic is agreed (M20): apart, one table of words, borrowing by copy.
+
 ## Waiting for the maintainer
 
 - What the model is for, now that its first reason has no support: four choices, with a
