@@ -25,6 +25,8 @@ itself, and types of problem that carry defaults.
 
 - What the model is for, now that its first reason has no support: four choices, with a
   recommendation, in [plan.md §8](../trials/model-1/plan.md#8-after-part-a).
+- Whether to build operations on the model first, for people and agents alike:
+  [operations.md](operations.md). It would take the place of choice A in that plan.
 - The mends proposed for the core, in [use](../trials/model-1/use/README.md#what-the-core-lacks).
 - Anything to correct in [model.md §11](model.md#11-chosen-since-the-review-open-to-correction).
 

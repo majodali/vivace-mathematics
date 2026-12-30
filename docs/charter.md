@@ -45,6 +45,7 @@ belongs to
 | U8 | Use a result or a construction that was proved before | Constructions; then from increment 4 |
 | U9 | Construct a figure with given tools, see it built step by step, and know that it always works | Constructions |
 | U10 | Say what a problem takes `1/0` or `0^0` to be, where that matters | Defined here |
+| U11 | Find a solution step by step, in typeset notation, by choosing operations that the tool carries out (M19) | Quadratic; Two equations |
 
 ## 4. Principles
 

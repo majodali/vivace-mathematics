@@ -11,6 +11,7 @@ one core.
 | [docs/status.md](docs/status.md) | Where the work stands and what is next. Read first |
 | [docs/charter.md](docs/charter.md) | Purpose, scope, use cases, order of work |
 | [docs/model.md](docs/model.md) | The core model, and what in it is open to correction |
+| [docs/operations.md](docs/operations.md) | Finding a solution by operations on the model, proposed |
 | [docs/decisions.md](docs/decisions.md) | The maintainer's rulings, M1 onward |
 | [examples/](examples/README.md) | Twelve problem files, with the answers expected |
 | [trials/](trials/model-1/plan.md) | The first trial: its plan, its [pilot](trials/model-1/pilot/README.md), and what came of [using the core](trials/model-1/use/README.md) and of [review](trials/model-1/review/README.md) |

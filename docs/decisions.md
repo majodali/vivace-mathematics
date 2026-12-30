@@ -2,7 +2,7 @@
 
 Rulings by the maintainer. Numbered M, to keep them apart from the D, L and V of
 the other projects. M1 to M8 answer the first plan, M9 to M16 the first draft, and
-M17 and M18 the first trial. All of 2026-12-30.
+M17 to M19 the first trial. All of 2026-12-30.
 
 ## M1. Problems first
 
@@ -109,3 +109,12 @@ with nothing to read it.
 
 Choice A of [plan.md §7](../trials/model-1/plan.md#7-after-the-pilot): six agents, four writing in
 the core and two reviewing freely.
+
+## M19. Solutions are found interactively, by operations on the model
+
+"One objective for this project was to create an interactive solution finding system for human
+users displaying typeset notation, with the core model as the underlying data model and having
+interactive stepwise operations." The charter did not say so before.
+
+*Under discussion:* the same operations for agents, as text. Proposed in
+[operations.md](operations.md).

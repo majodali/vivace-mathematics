@@ -67,9 +67,8 @@ line of problem 5.
 They learned the form from one short page. A written view is not needed for agents (M12).
 
 **But writing in it costs more and made nothing more right.** The same problems, solved
-freely in the pilot, were all right, at 69,000 to 76,000 tokens and about 50 seconds for eight. In
-the core they took 1.4 to 2.2 times the tokens and 4 to 9 times as long, and three answers were
-lost, all by the small agent with the checker:
+freely in the pilot, were all right, in about 50 seconds for eight. In the core they took 4 to 9
+times as long, and three answers were lost, all by the small agent with the checker:
 
 - **2, not decided.** It knew the answer is no. It would not say so, because a declared type
   might have no members, and the core does not say.
@@ -78,6 +77,26 @@ lost, all by the small agent with the checker:
 - **5, the question given back as the answer.** "Pick any point that is as asked."
 
 The checker said "well typed" to all three. It sees the form, not the meaning.
+
+### Where the effort went
+
+*Added the same day. The first version of this page compared total tokens, and said 1.4 to 2.2
+times as many. That was misleading: about 58,000 of each total is what every agent starts with.
+What they wrote, thinking included, is the fair measure.*
+
+| Tokens written, for eight problems | Small | Large |
+|---|---|---|
+| Freely, in the pilot (two agents of each size) | 11,800 and 10,600 | 6,100 and 7,100 |
+| In the core, with the checker | 68,400 | 25,400 |
+| In the core, nothing checks | 99,300 | 40,700 |
+
+- **The checker did not slow them.** Those who had it wrote less than those who did not.
+- **No step of reasoning was ever refused.** The checker cannot judge one. It refused 16 files:
+  3 for a bracket, and 13 for the form or a name.
+- Half of each file is the working, and a third of the working is reasons in words that no tool can
+  read.
+- The same statements in ordinary notation would be a little under half as long (11,200
+  characters for 23,900).
 
 The two statements that mean something else ask for *every* point where the words ask for *a*
 point (problem 5).
