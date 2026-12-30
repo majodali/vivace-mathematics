@@ -50,46 +50,6 @@ let after prefix s =
   let n = String.length prefix in
   if String.length s > n && String.sub s 0 n = prefix then Some (String.trim (String.sub s n (String.length s - n))) else None
 
-let rec read names x text =
-  let text = String.concat " " (words text) in
-  let value s = Text.value names s and statement s = Text.statement names s in
-  let sided s f =                                (* "divide both sides by a" is "divide by a" *)
-    match after "both sides by " s with
-    | Some e -> f e
-    | None -> f (Option.value ~default:s (after "by " s)) in
-  let moved s stop =                             (* "add 1 to both sides" is "add 1" *)
-    let n = String.length s and k = String.length stop in
-    if n > k && String.sub s (n - k) k = stop then String.sub s 0 (n - k) else s in
-  let in_x = [ ""; " in " ^ x; " for " ^ x ] in
-  let is names = List.exists (fun n -> List.exists (fun e -> text = n ^ e) in_x) names in
-  let first prefix = after prefix text in
-  if is [ "swap sides"; "swap" ] then Swap
-  else if is [ "expand"; "expand both sides" ] then Expand
-  else if is [ "collect" ] then Collect
-  else if is [ "clear fractions" ] then Clear_fractions
-  else if is [ "factor" ] then Factor
-  else if is [ "set factors to 0"; "set each factor to 0" ] then Factors_to_0
-  else if is [ "complete the square" ] then Complete_the_square
-  else if is [ "take square roots"; "take square roots of both sides" ] then Take_roots
-  else if is [ "square both sides"; "square" ] then Square
-  else if is [ "solve" ] then Solve
-  else
-    let or_else g = function Some v -> v | None -> g () in
-    Option.map (fun e -> Add (value (moved e " to both sides"))) (first "add ")
-    |> or_else @@ fun () -> Option.map (fun e -> Subtract (value (moved e " from both sides"))) (first "subtract ")
-    |> or_else @@ fun () -> Option.map (fun e -> sided e (fun e -> Multiply (value e))) (first "multiply ")
-    |> or_else @@ fun () -> Option.map (fun e -> sided e (fun e -> Divide (value e))) (first "divide ")
-    |> or_else @@ fun () -> Option.map (fun e -> Use (statement e)) (first "use ")
-    |> or_else @@ fun () -> Option.map (fun e -> Split (statement e)) (first "split on ")
-    |> or_else @@ fun () -> Option.map (fun e -> Try (value (Option.value ~default:e (after (x ^ " = ") e)))) (first "try ")
-    |> or_else @@ fun () ->
-    match first "on ", String.index_opt text ':' with
-    | Some _, Some i -> (
-        match int_of_string_opt (String.trim (String.sub text 3 (i - 3))) with
-        | Some n -> On (n, read names x (String.sub text (i + 1) (String.length text - i - 1)))
-        | None -> refuse "%s: write which one as a number, as in `on 2: add 1`" text)
-    | _ -> refuse "`%s` is not an operation here. `help` lists them" text
-
 let rec show = function
   | Add e -> "add " ^ Text.show e
   | Subtract e -> "subtract " ^ Text.show e
@@ -159,7 +119,13 @@ let about_root facts zero p =
 
 (* A condition as one that is easy to split on: a^2 - a = 0 may come down to a = 0. *)
 let rec easier facts condition =
+  let open_ c = Check.not_shown facts c = None && not (Check.holds facts c || Check.fails facts c) in
+  (* a root is never below 0, so what it equals must not be either *)
+  let beside_root = match condition with
+    | Apply ("equal", [ Apply ("sqrt", _); v ]) | Apply ("equal", [ v; Apply ("sqrt", _) ]) -> Some (at_most (real 0) v)
+    | _ -> None in
   let rooted = match condition with
+    | _ when Option.fold ~none:false ~some:open_ beside_root -> beside_root
     | Apply (("equal" | "less" | "at-most") as o, [ a; b ]) | Apply ("not", [ Apply (("equal" as o), [ a; b ]) ]) ->
         let p = Signs.sign_of (Poly.difference b a) in
         if Poly.is_zero p then None else about_root facts (o = "equal") p
@@ -349,6 +315,49 @@ let on_equation facts x op l r =
   | Split _ | On _ | Try _ -> assert false
 
 let sides = function Apply ("equal", [ l; r ]) -> (l, r) | s -> refuse "%s is not an equation" (Text.show s)
+
+let rec read names x text =
+  let text = String.concat " " (words text) in
+  let value s = Text.value names s and statement s = Text.statement names s in
+  let sided s f =                                (* "divide both sides by a" is "divide by a" *)
+    match after "both sides by " s with
+    | Some e -> f e
+    | None -> f (Option.value ~default:s (after "by " s)) in
+  let moved s stop =                             (* "add 1 to both sides" is "add 1" *)
+    let n = String.length s and k = String.length stop in
+    if n > k && String.sub s (n - k) k = stop then String.sub s 0 (n - k) else s in
+  let in_x = [ ""; " in " ^ x; " for " ^ x ] in
+  let is names = List.exists (fun n -> List.exists (fun e -> text = n ^ e) in_x) names in
+  let first prefix = after prefix text in
+  if is [ "swap sides"; "swap" ] then Swap
+  else if is [ "expand"; "expand both sides" ] then Expand
+  else if is [ "collect" ] then Collect
+  else if is [ "clear fractions" ] then Clear_fractions
+  else if is [ "factor" ] then Factor
+  else if is [ "set factors to 0"; "set each factor to 0" ] then Factors_to_0
+  else if is [ "complete the square" ] then Complete_the_square
+  else if is [ "take square roots"; "take square roots of both sides" ] then Take_roots
+  else if is [ "square both sides"; "square" ] then Square
+  else if is [ "solve" ] then Solve
+  else
+    let or_else g = function Some v -> v | None -> g () in
+    Option.map (fun e -> Add (value (moved e " to both sides"))) (first "add ")
+    |> or_else @@ fun () -> Option.map (fun e -> Subtract (value (moved e " from both sides"))) (first "subtract ")
+    |> or_else @@ fun () -> Option.map (fun e -> sided e (fun e -> Multiply (value e))) (first "multiply ")
+    |> or_else @@ fun () -> Option.map (fun e -> sided e (fun e -> Divide (value e))) (first "divide ")
+    |> or_else @@ fun () -> Option.map (fun e -> Use (statement e)) (first "use ")
+    |> or_else @@ fun () -> Option.map (fun e -> Split (statement e)) (first "split on ")
+    |> or_else @@ fun () -> Option.map (fun e -> Try (value (Option.value ~default:e (after (x ^ " = ") e)))) (first "try ")
+    |> or_else @@ fun () ->
+    match first "on ", String.index_opt text ':' with
+    | Some _, Some i -> (
+        match int_of_string_opt (String.trim (String.sub text 3 (i - 3))) with
+        | Some n -> (
+            match read names x (String.sub text (i + 1) (String.length text - i - 1)) with
+            | (Split _ | Try _ | On _) as op -> refuse "`%s` is not for one equation of several. Leave out `on %d:`" (show op) n
+            | op -> On (n, op))
+        | None -> refuse "%s: write which one as a number, as in `on 2: add 1`" text)
+    | _ -> refuse "`%s` is not an operation here. `help` lists them" text
 
 let rec dedupe = function [] -> [] | s :: r -> s :: dedupe (List.filter (( <> ) s) r)
 

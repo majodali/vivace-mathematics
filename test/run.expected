@@ -349,6 +349,65 @@ answer:
     none
 right, complete, covering: proved
 
+=== A split is for the whole case
+
+x^2 (x^2 - a) = 0
+let a be a real number
+find every real x where
+1   x^2 (x^2 - a) = 0
+> set factors to 0
+2   x = 0 or x^2 - a = 0                            same as 1
+> on 2: split on a >= 0
+    refused: `split on a >= 0` is not for one equation of several. Leave out `on 2:`.
+> on 1: try 0
+    refused: `try 0` is not for one equation of several. Leave out `on 1:`.
+> on 1: on 2: add a
+    refused: `on 2: add a` is not for one equation of several. Leave out `on 1:`.
+
+=== What a root equals must not be below 0
+
+sqrt(2x + a) = x - 1
+let a be a real number
+find every real x where
+1   sqrt(2x + a) = x - 1
+    this needs 2x + a >= 0, which is added to the question
+> square both sides
+2   2x + a = (x - 1)^2                              follows from 1, and may add solutions
+> collect
+3   x^2 - 4x - a + 1 = 0                            same as 2
+> complete the square
+4   (x - 2)^2 = a + 3                               same as 3
+> split on a >= -3
+  when a >= -3
+4     (x - 2)^2 = a + 3                             again
+  > take square roots
+5     x - 2 = sqrt(a + 3) or x - 2 = -sqrt(a + 3)   same as 4, since a + 3 >= 0
+  > solve
+6     x = sqrt(a + 3) + 2 or x = 2 - sqrt(a + 3)    same as 5
+      whether x = 2 - sqrt(a + 3) holds is not settled: it needs sqrt(a - 2 sqrt(a + 3) + 4) = 1 - sqrt(a + 3). You can split on a <= -2
+  > split on a <= -2
+    when a <= -2
+6       x = sqrt(a + 3) + 2 or x = 2 - sqrt(a + 3)  again
+        x = sqrt(a + 3) + 2 holds in the question
+        x = 2 - sqrt(a + 3) holds in the question
+    when a > -2
+6       x = sqrt(a + 3) + 2 or x = 2 - sqrt(a + 3)  again
+        x = sqrt(a + 3) + 2 holds in the question
+        x = 2 - sqrt(a + 3) fails: sqrt(2x + a) = x - 1, and that becomes sqrt(a - 2 sqrt(a + 3) + 4) = 1 - sqrt(a + 3)
+  when a < -3
+4     (x - 2)^2 = a + 3                             again
+7     none                                          same as 4: a square is never below 0
+
+answer:
+  when a >= -3 and a <= -2:
+    x = sqrt(a + 3) + 2
+    x = 2 - sqrt(a + 3)
+  when a > -2:
+    x = sqrt(a + 3) + 2
+  when a < -3:
+    none
+right, complete, covering: proved
+
 === Small mistakes in typing
 
 x^2 = 4

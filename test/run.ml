@@ -45,6 +45,11 @@ let sessions () =
   (* a = -1 is impossible only because no x goes with it, so it is still a case of the answer *)
   session "A case with no solution that is found late" (equation "sqrt((a + 1) x - 2) = 1 - a")
     [ "square both sides; solve"; "split on a = -1"; "split on a <= 1" ];
+  (* found by the agents of trials/operations-1 *)
+  session "A split is for the whole case" (equation "x^2 (x^2 - a) = 0")
+    [ "set factors to 0"; "on 2: split on a >= 0"; "on 1: try 0"; "on 1: on 2: add a" ];
+  session "What a root equals must not be below 0" (equation "sqrt(2x + a) = x - 1")
+    [ "square both sides; collect; complete the square; split on a >= -3; take square roots; solve"; "split on a <= -2" ];
   session "Small mistakes in typing" (equation "x^2 = 4")
     [ "devide by 2"; "add"; "add b"; "add 1/2x"; "split on x"; "split on x = 1 or x = 2"; "divide by 0"; "take square roots" ]
 
