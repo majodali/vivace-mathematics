@@ -1,0 +1,4 @@
+(problem "A bracket short"
+  (given (let-be x Real)
+  (decide (equal x x))
+  (answer yes)

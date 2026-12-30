@@ -1,0 +1,13 @@
+; Every line of this has a fault, and each is to be named.
+(problem "Faults"
+  (given (let-be n Integer) (let-be x Real) (let-be A Point) (let-be S (Set Integer))
+    (suppose (equal (power x 2) 4))
+    (suppose (less (divide n 2) x))
+    (suppose (in S S))
+    (suppose (equal (part 1 A) x))
+    (suppose (greater x (real 0)))
+    (suppose (equal y x))
+    (take (power 0 2) 1))
+  (decide (sqrt x))
+  (answer maybe)
+  (claims (claim right certain "seen")))

@@ -1,0 +1,17 @@
+; examples/defined-here.math, both problems.
+(problem "A function with its gap filled"
+  (given
+    (let g (map (x Real) (by-case
+      (when (not (equal x (real 1))) (divide (subtract (power x 2) (real 1)) (subtract x (real 1))))
+      (when (equal x (real 1)) (real 2)))))
+    (let h (map (x Real) (add x (real 1)))))
+  (decide (equal g h))
+  (answer yes)
+  (claims (claim answer proved "by cases")))
+(problem "A sum that begins with 0^0"
+  (given (take (power (real 0) 0) (real 1)))
+  (decide (for-every (map (x Real (not (equal x (real 1)))) (for-every (map (n Integer (at-most 0 n))
+    (equal (sum 0 n (map (k Integer) (power x k)))
+           (divide (subtract (real 1) (power x (add n 1))) (subtract (real 1) x))))))))
+  (answer yes)
+  (claims (claim answer proved "by induction")))

@@ -1,0 +1,13 @@
+; examples/constructions.math. The line through P and Q is allowed because Q != P.
+(problem "The perpendicular bisector"
+  (given (let-be A Point) (let-be B Point) (suppose (not (equal A B))))
+  (find (the (m (Set Point)))
+    (equal m (set-of (map (X Point) (equal (distance X A) (distance X B))))))
+  (answer
+    (solution
+      (is c (circle A B))
+      (is d (circle B A))
+      (pick P (intersect c d))
+      (pick Q (intersect c d) (not (equal Q P)))
+      (is m (line P Q))))
+  (claims (claim right proved "in axes" (rests-on "when two circles meet"))))

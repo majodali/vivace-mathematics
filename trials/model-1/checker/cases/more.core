@@ -1,0 +1,32 @@
+; One of each remaining kind of thing: a triangle, an area, an induction, a graph.
+(problem "One angle and two sides"
+  (find (every (d Real))
+    (there-is (map (A Point) (there-is (map (B Point) (there-is (map (C Point)
+      (and (not (equal A B)) (not (equal A C))
+        (equal (angle B A C) (divide pi (real 6)))
+        (equal (distance A B) (real 10))
+        (equal (distance B C) (real 6))
+        (equal (distance A C) d)))))))))
+  (answer
+    (is d (add (multiply (real 5) (sqrt (real 3))) (sqrt (real 11))))
+    (is d (subtract (multiply (real 5) (sqrt (real 3))) (sqrt (real 11)))))
+  (claims (claim complete proved "by the working" (rests-on "the cosine rule"))))
+(problem "Between two curves"
+  (find (the (s Real))
+    (equal s (area (set-of (map (p (Tuple Real Real))
+      (and (at-most (power (part 1 p) 2) (part 2 p)) (at-most (part 2 p) (part 1 p))))))))
+  (answer (is s (integral (real 0) (real 1) (map (x Real) (subtract x (power x 2))))))
+  (claims (claim right proposed "a guess")))
+(problem "Sum of odd numbers"
+  (given (let-be n Integer) (suppose (at-most 1 n)))
+  (decide (equal (sum 1 n (map (k Integer) (subtract (multiply 2 k) 1))) (power n 2)))
+  (answer yes)
+  (working (induction n
+    (first (equals 1))
+    (next (equals (add (power n 2) (multiply 2 n) 1) (by "the claim for n")))))
+  (claims (claim answer proved "by induction")))
+(problem "A graph"
+  (given (declare-type Land) (declare-type Bridge) (let-be ends (Function Bridge (Set Land))) (let-be f Bridge))
+  (decide (there-is (map (w (List Bridge)) (and (equal (item w 1) f) (at-most 1 (length w))))))
+  (answer no)
+  (claims (claim answer attested "a search")))

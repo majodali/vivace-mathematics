@@ -1,0 +1,9 @@
+; examples/sets.math, the first: a type the problem declares, and working.
+(problem "Sharing out an intersection"
+  (given (declare-type Thing) (let-be A (Set Thing)) (let-be B (Set Thing)) (let-be C (Set Thing)))
+  (decide (equal (intersect A (union B C)) (union (intersect A B) (intersect A C))))
+  (answer yes)
+  (working
+    (same (for-every (map (t Thing) (iff (in t (intersect A (union B C))) (in t (union (intersect A B) (intersect A C))))))
+      (by "sets are equal when they have the same members")))
+  (claims (claim answer proved "every case")))

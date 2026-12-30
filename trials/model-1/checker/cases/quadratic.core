@@ -1,0 +1,16 @@
+; examples/quadratic.math. Well typed, and owes nothing that is not plainly known
+; but that the roots are real and that the cases leave nothing out.
+(problem "A quadratic with a number left open"
+  (given (let-be a Real))
+  (find (every (x Real))
+    (equal (add (multiply a (power x 2)) (multiply (real 2) x) (real 1)) (real 0)))
+  (answer
+    (when (equal a (real 0)) (is x (divide (real -1) (real 2))))
+    (when (and (not (equal a (real 0))) (at-most a (real 1)))
+      (is x (divide (add (real -1) (sqrt (subtract (real 1) a))) a))
+      (is x (divide (subtract (real -1) (sqrt (subtract (real 1) a))) a)))
+    (when (less (real 1) a) none))
+  (claims
+    (claim right proved "each put in and worked out")
+    (claim complete proved "by the working")
+    (claim covering proved "by calculation")))

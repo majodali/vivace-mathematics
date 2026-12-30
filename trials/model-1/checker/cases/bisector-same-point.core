@@ -1,0 +1,9 @@
+; Without Q != P, the line through P and Q owes it.
+(problem "The perpendicular bisector, a condition lost"
+  (given (let-be A Point) (let-be B Point) (suppose (not (equal A B))))
+  (find (the (m (Set Point)))
+    (equal m (set-of (map (X Point) (equal (distance X A) (distance X B))))))
+  (answer
+    (solution (is c (circle A B)) (is d (circle B A))
+      (pick P (intersect c d)) (pick Q (intersect c d)) (is m (line P Q))))
+  (claims (claim right proposed "drawn")))

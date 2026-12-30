@@ -1,0 +1,76 @@
+### cases/bisector-same-point.core
+== The perpendicular bisector, a condition lost
+owed     answer, pick P: there is one: (there-is (map (P Point) (in P (intersect c d))))
+owed     answer, pick Q: there is one: (there-is (map (Q Point) (in Q (intersect c d))))
+owed     answer, m: (not (equal P Q))
+         knowing (in P (intersect c d)), (in Q (intersect c d)), (not (equal A B))
+owed     answer, put in the condition: (not (equal P Q))
+         knowing (in P (intersect c d)), (in Q (intersect c d)), (not (equal A B))
+well typed, 4 owed
+### cases/bisector.core
+== The perpendicular bisector
+owed     answer, pick P: there is one: (there-is (map (P Point) (in P (intersect c d))))
+owed     answer, pick Q: there is one: (there-is (map (Q Point) (and (in Q (intersect c d)) (not (equal Q P)))))
+well typed, 2 owed
+### cases/defined-here.core
+== A function with its gap filled
+== A sum that begins with 0^0
+owed     decide: (or (or (not (equal x (real 0))) (less 0 k)) (and (equal x (real 0)) (equal k 0)))
+         knowing (and (at-most 0 k) (at-most k n)), (at-most 0 n), (not (equal x (real 1)))
+owed     decide: (or (or (not (equal x (real 0))) (less 0 (add n 1))) (and (equal x (real 0)) (equal (add n 1) 0)))
+         knowing (at-most 0 n), (not (equal x (real 1)))
+well typed, 2 owed
+### cases/more.core
+== One angle and two sides
+== Between two curves
+added    to the condition: (has-an-area (set-of (map (p (Tuple Real Real)) (and (at-most (power (part 1 p) 2) (part 2 p)) (at-most (part 2 p) (part 1 p))))))
+owed     answer, s: (has-an-integral (map (x Real) (subtract x (power x 2))) (real 0) (real 1))
+owed     answer, put in the condition: (has-an-area (set-of (map (p (Tuple Real Real)) (and (at-most (power (part 1 p) 2) (part 2 p)) (at-most (part 2 p) (part 1 p))))))
+owed     answer, put in the condition: (has-an-integral (map (x Real) (subtract x (power x 2))) (real 0) (real 1))
+== Sum of odd numbers
+== A graph
+owed     decide: (at-most 1 (length w))
+well typed, 4 owed
+### cases/quadratic-lost-case.core
+== A quadratic, one case lost
+owed     answer, solution 1, x: (at-most (real 0) (subtract (real 1) a))
+owed     answer, solution 1, x: (not (equal a (real 0)))
+owed     answer, solution 1, put in the condition: (at-most (real 0) (subtract (real 1) a))
+owed     answer, solution 1, put in the condition: (not (equal a (real 0)))
+owed     answer, solution 2, x: (at-most (real 0) (subtract (real 1) a))
+owed     answer, solution 2, x: (not (equal a (real 0)))
+owed     answer, solution 2, put in the condition: (at-most (real 0) (subtract (real 1) a))
+owed     answer, solution 2, put in the condition: (not (equal a (real 0)))
+well typed, 8 owed
+### cases/quadratic.core
+== A quadratic with a number left open
+owed     answer: the cases leave nothing out: (or (or (equal a (real 0)) (and (not (equal a (real 0))) (at-most a (real 1)))) (less (real 1) a))
+well typed, 1 owed
+### cases/sets.core
+== Sharing out an intersection
+well typed, 0 owed
+### cases/two-equations.core
+== What the condition rules out
+added    to the condition: (not (equal (add x (real 1)) (real 0)))
+added    to the condition: (not (equal (subtract x (real 1)) (real 0)))
+added    to the condition: (not (equal (subtract (power x 2) (real 1)) (real 0)))
+owed     answer, solution 2, put in the condition: (not (equal (subtract (power (real 1) 2) (real 1)) (real 0)))
+owed     answer, solution 2, put in the condition: (not (equal (subtract (real 1) (real 1)) (real 0)))
+well typed, 2 owed
+### cases/unclosed.core
+PROBLEM  file: line 2: a bracket is not closed
+1 problem, 0 owed
+### cases/wrong-types.core
+== Faults
+PROBLEM  given: equal takes two values of one type, and here it has Real and Integer, in (equal (power x 2) 4). The real number 2 is (real 2)
+PROBLEM  given: divide takes two Reals, and here it has Integer and Integer, in (divide n 2). The real number 2 is (real 2)
+PROBLEM  given: in takes a value and a Set of its type, and here it has (Set Integer) and (Set Integer), in (in S S)
+PROBLEM  given: A is Point, and has no part 1
+PROBLEM  given: greater is not an operation
+PROBLEM  given: y is not declared
+PROBLEM  given: take: (power 0 2) already has a value
+PROBLEM  decide: (sqrt x) is Real, where a statement is wanted
+PROBLEM  answer: this question is to `decide`, or its `find` could not be read. To decide, write yes, or no with (for-instance ...)
+PROBLEM  claims: (claim right certain "seen"): write (claim answer|right|complete|covering proved|attested|tested|proposed "how")
+open     there is no answer
+10 problems, 0 owed

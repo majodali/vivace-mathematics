@@ -1,0 +1,15 @@
+; An equation like the first in examples/two-equations.math. It rules out 1 and -1, and
+; the wrong solution, 1, is caught.
+(problem "What the condition rules out"
+  (find (every (x Real))
+    (equal (add (divide x (subtract x (real 1))) (divide (real 1) (add x (real 1))))
+           (divide (real 2) (subtract (power x 2) (real 1)))))
+  (answer (is x (real -3)) (is x (real 1)))
+  (working
+    (start (equal (add (divide x (subtract x (real 1))) (divide (real 1) (add x (real 1))))
+                  (divide (real 2) (subtract (power x 2) (real 1)))))
+    (may-add (equal (subtract (add (power x 2) (multiply (real 2) x)) (real 3)) (real 0)) (by "multiply by x^2 - 1"))
+    (cases
+      (when (equal x (real 1)) (try ((is x (real 1))) fails))
+      (when (not (equal x (real 1))) (so (equal x (real -3)) (by "divide by x - 1")))))
+  (claims (claim right tested "at both")))

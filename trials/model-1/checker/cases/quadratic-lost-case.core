@@ -1,0 +1,9 @@
+; The formula for every a: owes a != 0 and 1 - a >= 0.
+(problem "A quadratic, one case lost"
+  (given (let-be a Real))
+  (find (every (x Real))
+    (equal (add (multiply a (power x 2)) (multiply (real 2) x) (real 1)) (real 0)))
+  (answer
+    (is x (divide (add (real -1) (sqrt (subtract (real 1) a))) a))
+    (is x (divide (subtract (real -1) (sqrt (subtract (real 1) a))) a)))
+  (claims (claim right proposed "the formula")))
