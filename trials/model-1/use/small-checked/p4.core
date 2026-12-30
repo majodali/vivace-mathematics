@@ -1,0 +1,30 @@
+(problem "Largest value of x squared minus 2 a x on [0, 1]"
+  (given
+    (let-be a Real))
+  (find (every (x Real))
+    (and (at-most (real 0) x)
+         (at-most x (real 1))
+         (for-every (map (y Real (and (at-most (real 0) y) (at-most y (real 1))))
+                      (at-most (subtract (power y 2) (multiply (real 2) a y))
+                               (subtract (power x 2) (multiply (real 2) a x)))))))
+  (answer
+    (when (less (multiply (real 2) a) (real 1)) (is x (real 1)))
+    (when (equal (multiply (real 2) a) (real 1)) (is x (real 0)) (is x (real 1)))
+    (when (less (real 1) (multiply (real 2) a)) (is x (real 0))))
+  (working
+    (start (and (at-most (real 0) x)
+                (at-most x (real 1))
+                (for-every (map (y Real (and (at-most (real 0) y) (at-most y (real 1))))
+                             (at-most (subtract (power y 2) (multiply (real 2) a y))
+                                      (subtract (power x 2) (multiply (real 2) a x)))))))
+    (cases
+      (when (less (multiply (real 2) a) (real 1))
+        (same (equal x (real 1)) (by "f(x) = (1 - x) f(0) + x f(1) - x(1 - x) with f(0) = 0 and f(1) = 1 - 2a; for 0 < x < 1 the last term is positive, so f(x) < f(1), and at x = 0 the value is 0 < f(1)")))
+      (when (equal (multiply (real 2) a) (real 1))
+        (same (or (equal x (real 0)) (equal x (real 1))) (by "f(0) = 0 = f(1) here, and for 0 < x < 1 we get f(x) = -x(1 - x) < 0")))
+      (when (less (real 1) (multiply (real 2) a))
+        (same (equal x (real 0)) (by "f(1) = 1 - 2a < 0 = f(0), and the interior values are below f(0) by the same identity")))))
+  (claims
+    (claim right proved "the identity f(x) = (1 - x) f(0) + x f(1) - x(1 - x) gives each value of f on [0, 1] from its endpoint values")
+    (claim complete proved "the three cases on 2a are exhaustive, and each is settled by the identity")
+    (claim covering proved "2a < 1, 2a = 1 and 1 < 2a cover all real a")))

@@ -1,0 +1,21 @@
+(problem "Wire cut into a circle and a square"
+  (given
+    (let area
+      (map (y Real (and (less (real 0) y) (less y (real 100))))
+        (add
+          (divide (power y 2) (multiply (real 4) pi))
+          (divide (power (subtract (real 100) y) 2) (real 16))))))
+  (find (every (x Real))
+    (and (less (real 0) x) (less x (real 100))
+      (for-every (map (y Real (and (less (real 0) y) (less y (real 100))))
+        (at-most (call area y) (call area x))))))
+  (answer none)
+  (working
+    (start
+      (and (less (real 0) x) (less x (real 100))
+        (for-every (map (y Real (and (less (real 0) y) (less y (real 100))))
+          (at-most (call area y) (call area x))))))
+    (same (not true)
+      (by "the area function is strictly convex on the range: a circle piece of length y has area y^2/(4 pi) and a square piece has area (100 - y)^2/16, the sum is a convex quadratic; so for 0 < x < 100 its value is below its value at 100, which is 2500/pi (the value at 0 is 625); by continuity some y just below 100 has a larger area than x, so no x is largest")))
+  (claims
+    (claim complete proved "no x in the open range is largest, by the working; the supremum 2500/pi is not attained" (rests-on "continuity of the area function"))))

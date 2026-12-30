@@ -1,8 +1,8 @@
 # Trial 1: working in the core model
 
-> Proposed 2026-12-30. The pilot has been run ([pilot](pilot/README.md)), and every answer
-> was right. So the solving task in §3 cannot go on as written. §7 proposes what to do
-> instead. The rest is as it was before the pilot.
+> Written 2026-12-30, before anything was run. The [pilot](pilot/README.md) then ended the
+> solving task in §3. Choice A of §7 was ruled and has been run: [use](use/README.md) and
+> [review](review/README.md). §8 says what follows.
 
 ## 1. What it asks
 
@@ -84,7 +84,7 @@ typed, or more than one statement in five that does not mean what the problem sa
 - The subjects may see this project's instructions, which speak of cases and of what is owed.
 - It covers short problems, and no pictures.
 
-## 7. After the pilot: proposed
+## 7. After the pilot
 
 **Two flaws in this plan** came out with it.
 
@@ -112,3 +112,33 @@ For A, struggle keeps its meaning from §5. What follows:
 
 Before any comparison with Free, subjects should run where this project's instructions are not
 loaded.
+
+## 8. After part A
+
+Two rows of the table in §7 apply.
+
+| Result | Then, as agreed beforehand |
+|---|---|
+| No struggle, with or without the checker | Build algebra on the core as it is |
+| Free review found every planted mistake | Rethink what the model is for, before building |
+
+The second comes first: it says "before building". And "as it is" cannot stand, since the run found
+gaps ([use](use/README.md#what-the-core-lacks)).
+
+**What the trials do not support:** that the model helps an agent find a right answer, or see a wrong
+step, in short work. In 32 free answers and 12 free reviews, nothing was missed.
+
+**What is left, and untested:** what text cannot do however good its writer is.
+
+- **Be checked by a machine,** so that no one has to trust the writer. All 67 claims of "proved" had
+  only the writer's word.
+- **Be drawn.** A figure, a curve or a construction shown step by step, from what the problem
+  says.
+- **Be used again** by another problem, or by another Vivace project.
+
+| Choice | For and against |
+|---|---|
+| **A. Build one thin slice that shows this** (recommended) | Mend the gaps. Then take two problems, Quadratic and Two triangles, all the way: read, every claim checked by machine and given its level by the tool, and a page with the notation, the curve and the figure. It is most of increment 2 and the start of 5a, cut narrow. It tests the worth that is left. Its test is agreed before building: does the tool refuse the wrong answers and unfounded claims of this trial, and does the page help the maintainer? |
+| **B. Try long and hard work first** | Whether the model helps where agents do make mistakes. Such problems have to be found and checked, which is most of the work, and we do not know how hard they must be |
+| **C. Build algebra as first planned** | Broad before anyone has seen that it is worth it |
+| **D. Stop here** | The other projects go on with their own mathematics. What is learned is kept |

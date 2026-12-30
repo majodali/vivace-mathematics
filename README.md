@@ -13,6 +13,6 @@ one core.
 | [docs/model.md](docs/model.md) | The core model, and what in it is open to correction |
 | [docs/decisions.md](docs/decisions.md) | The maintainer's rulings, M1 onward |
 | [examples/](examples/README.md) | Twelve problem files, with the answers expected |
-| [trials/](trials/model-1/plan.md) | The first trial: its plan, its [pilot](trials/model-1/pilot/README.md), and a throwaway checker |
+| [trials/](trials/model-1/plan.md) | The first trial: its plan, its [pilot](trials/model-1/pilot/README.md), and what came of [using the core](trials/model-1/use/README.md) and of [review](trials/model-1/review/README.md) |
 
 The prototype has no code yet.

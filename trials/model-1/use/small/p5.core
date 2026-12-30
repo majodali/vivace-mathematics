@@ -1,0 +1,37 @@
+(problem "Point at distances d and 2d from two points 10 apart"
+  (given
+    (let-be A Point)
+    (let-be B Point)
+    (suppose (equal (distance A B) (real 10)))
+    (let-be d Real)
+    (suppose (less (real 0) d)))
+  (find (every (C Point))
+    (and (equal (distance A C) d)
+         (equal (distance B C) (multiply (real 2) d))))
+  (answer
+    (when (and (at-most (real 10) (multiply (real 3) d)) (at-most d (real 10)))
+      (pick C
+        (intersect
+          (set-of (map (X Point) (equal (distance A X) d)))
+          (set-of (map (X Point) (equal (distance B X) (multiply (real 2) d)))))))
+    (when (not (and (at-most (real 10) (multiply (real 3) d)) (at-most d (real 10))))
+      none))
+  (working
+    (start
+      (and (equal (distance A C) d)
+           (equal (distance B C) (multiply (real 2) d))))
+    (let S1 (set-of (map (X Point) (equal (distance A X) d))))
+    (let S2 (set-of (map (X Point) (equal (distance B X) (multiply (real 2) d)))))
+    (cases
+      (when (and (at-most (real 10) (multiply (real 3) d)) (at-most d (real 10)))
+        (same (in C (intersect S1 S2))
+          (by "C is at distance d from A and 2d from B, so it lies on both circles: circle of radius d about A, circle of radius 2d about B"))
+        (may-add (not (equal (intersect S1 S2) (empty Point)))
+          (by "the circles meet when |2d - d| <= 10 <= 3d, the triangle inequality for sides d, 2d, 10; existence by continuity as the centres move apart from 0 to 10 apart (not written in the form)")))
+      (when (not (and (at-most (real 10) (multiply (real 3) d)) (at-most d (real 10))))
+        (same (not true)
+          (by "the triangle inequality fails for sides d, 2d, 10, so no point is at both distances")))))
+  (claims
+    (claim right proved "any member of the intersection is at distance d from A and 2d from B, by the definition of the two sets")
+    (claim complete proved "every point at both distances is in the intersection, so the intersection is the whole answer")
+    (claim covering proved "the condition 10 <= 3d and d <= 10 and its negation leave no d out")))

@@ -1,0 +1,43 @@
+; O is the centre of the circle
+(problem "A chord of a circle of radius 5"
+  (given
+    (let-be O Point)
+    (let k (set-of (map (P Point) (equal (distance O P) (real 5)))))
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    (suppose (and (in A k) (in B k) (in C k)))
+    (suppose (equal (distance A B) (real 6)))
+    (suppose (equal (distance A C) (real 8))))
+  (find (the (d Real)) (equal d (distance B C)))
+  (answer
+    ; B and C on different sides of the line A O
+    (when (equal (angle B A C) (add (angle B A O) (angle O A C)))
+      (is d (real 10)))
+    ; B and C on the same side of the line A O
+    (when (not (equal (angle B A C) (add (angle B A O) (angle O A C))))
+      (is d (divide (real 14) (real 5)))))
+  (working
+    (start (equal d (distance B C)))
+    (same (equal d (sqrt (subtract (add (power (real 6) 2) (power (real 8) 2))
+                                   (multiply (real 2) (real 6) (real 8) (cos (angle B A C))))))
+      (by "the law of cosines in the triangle A B C, with AB = 6 and AC = 8") (cites "law of cosines"))
+    (let u (angle B A O))
+    (let v (angle O A C))
+    (cases
+      (when (equal (angle B A C) (add (angle B A O) (angle O A C)))
+        (same (equal d (sqrt (subtract (real 100) (multiply (real 96) (cos (add u v))))))
+          (by "in this case the angle at A is u + v"))
+        (same (equal d (sqrt (real 100)))
+          (by "OAB and OAC have two sides equal to 5, so cos u = 3/5 and cos v = 4/5, and u and v are from 0 to pi, so sin u = 4/5 and sin v = 3/5. Then cos(u + v) = 12/25 - 12/25 = 0"))
+        (same (equal d (real 10)) (by "10^2 = 100")))
+      (when (not (equal (angle B A C) (add (angle B A O) (angle O A C))))
+        (same (equal d (sqrt (subtract (real 100) (multiply (real 96) (cos (subtract u v))))))
+          (by "B and C are then on the same side of the line A O, so the angle at A is u - v or v - u, and these have the same cosine"))
+        (same (equal d (sqrt (divide (real 196) (real 25))))
+          (by "cos(u - v) = 12/25 + 12/25 = 24/25, with u and v as in the other case, and 100 - 96 (24/25) = 196/25"))
+        (same (equal d (divide (real 14) (real 5))) (by "14^2 = 196 and 5^2 = 25")))))
+  (claims
+    (claim right proved "every step of the working is `same`. Both cases do happen: with A and O fixed, the points at distance 6 from A on the circle are two, one on each side of the line A O, and so are the points at distance 8. So what is given does not settle which of the two lengths BC has. What is owed on the way: O, B and C are different from A, as they are at distance 5, 6 and 8 from it, and 100 minus 96 times a cosine is at least 4")
+    (claim complete proved "every step of the working is `same`")
+    (claim covering proved "a statement and its opposite. The first says B and C are on different sides of the line A O: neither is on that line, as neither AB nor AC is a diameter, u + v is a right angle, and on the same side the angle at A would be the difference of u and v, which are both more than 0")))

@@ -44,10 +44,8 @@ that number, by the theory of the equation and not by trying values.
 The key was checked by machine beforehand. None of the four opened anything outside its
 folder but the Python it was given.
 
-## The problems
+## The files
 
-They may be used again, so they are sealed here with the key and the answers. To open them:
-
-```bash
-openssl enc -d -aes-256-cbc -pbkdf2 -pass pass:after-the-trial -in sealed.tgz.enc | tar xz
-```
+[Set A](problems-A.md) and [set B](problems-B.md), the [key](key.py), and the answers:
+[A small](A-small.md), [A large](A-large.md), [B small](B-small.md), [B large](B-large.md). They
+were sealed until part A of the trial had run. A later trial needs new problems.

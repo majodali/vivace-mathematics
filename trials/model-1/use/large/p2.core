@@ -1,0 +1,27 @@
+; A, B and C are sets, and A x B is the set of all pairs (p, q) with p in A and q in B.
+; If A x B = A x C, is it always true that B = C?
+(problem "Cancelling in a product of sets"
+  (given
+    (declare-type Thing)          ; what the sets have as members: the words do not say
+    (let-be A (Set Thing))
+    (let-be B (Set Thing))
+    (let-be C (Set Thing)))
+  (decide
+    (implies (equal (product A B) (product A C))
+             (equal B C)))
+  (answer no
+    (for-instance
+      (is A (empty Thing))
+      (is B (empty Thing))
+      (is C (set-of (map (t Thing) true)))))     ; the set of every Thing
+  (working
+    (start
+      (implies (equal (product A B) (product A C))
+               (equal B C)))
+    (try ((is A (empty Thing))
+          (is B (empty Thing))
+          (is C (set-of (map (t Thing) true))))
+      fails))
+  (claims
+    (claim answer proved "A has no member, so neither product has a member and the two are equal. C has a member and B has none, so B and C are different"
+      (rests-on "there is at least one Thing"))))

@@ -1,0 +1,50 @@
+; ABC is a triangle. P is a point that is on the line bisecting the angle at A and also on
+; the perpendicular bisector of BC. Is P always on the circle through A, B and C?
+(problem "Angle bisector and perpendicular bisector"
+  (given
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    ; ABC is a triangle: three different points, not on one line
+    (suppose (and (not (equal A B)) (not (equal B C)) (not (equal A C))
+                  (not (in A (line B C)))))
+    (let-be P Point)
+    ; P is on the line bisecting the angle at A: it is A, or AP makes equal angles with AB and AC
+    (suppose (implies (not (equal P A))
+                      (equal (angle B A P) (angle P A C))))
+    ; P is on the perpendicular bisector of BC
+    (suppose (equal (distance P B) (distance P C))))
+  ; P is on the circle through A, B and C: some point is equally far from all four
+  (decide
+    (there-is (map (O Point)
+      (and (equal (distance O A) (distance O B))
+           (equal (distance O A) (distance O C))
+           (equal (distance O A) (distance O P))))))
+  ; When AB = AC the two lines are one line, and P can be anywhere on it. Here ABC has three
+  ; equal sides, and P is the middle of BC.
+  (answer no
+    (for-instance
+      (pick B (set-of (map (X Point) true)))
+      (pick C (set-of (map (X Point) true)) (not (equal C B)))
+      (pick A (intersect (circle B C) (circle C B)))
+      (is P (midpoint B C))))
+  (working
+    (start
+      (and (equal (distance A B) (distance B C))
+           (equal (distance A C) (distance B C))
+           (equal P (midpoint B C))))
+    (so
+      (for-every (map (O Point (and (equal (distance O A) (distance O B))
+                                    (equal (distance O A) (distance O C))))
+        (equal (distance O A) (multiply (real 2) (distance O P)))))
+      (by "in a triangle with equal sides the point equally far from the corners is where the medians meet, and AP is a median")
+      (cites "the medians of a triangle meet at a point twice as far from a corner as from the middle of the side facing it"))
+    (so
+      (not (there-is (map (O Point)
+        (and (equal (distance O A) (distance O B))
+             (equal (distance O A) (distance O C))
+             (equal (distance O A) (distance O P))))))
+      (by "OA would be OP and also twice OP, so OA and OB would be 0, and A and B are different")))
+  (claims
+    (claim answer proved "The points given meet what is supposed: A is not on the line BC, because a point of that line at distance BC from both B and C does not exist, P is the middle of BC and so as far from B as from C, and AP is a line of symmetry of ABC, so it makes equal angles with AB and AC. By the working, P is not on the circle"
+      (rests-on "the medians of a triangle meet at a point twice as far from a corner as from the middle of the side facing it"))))

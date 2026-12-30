@@ -1,0 +1,21 @@
+(problem "Equal products A x B and A x C"
+  (decide
+    (for-every (map (A (Set Integer))
+      (for-every (map (B (Set Integer))
+        (for-every (map (C (Set Integer))
+          (implies (equal (product A B) (product A C)) (equal B C)))))))))
+  (answer no
+    (for-instance
+      (is A (empty Integer))
+      (is B (set-of (map (x Integer) true)))
+      (is C (empty Integer))))
+  (working
+    (start
+      (implies (equal (product A B) (product A C)) (equal B C)))
+    (try
+      ((is A (empty Integer))
+       (is B (set-of (map (x Integer) true)))
+       (is C (empty Integer)))
+      fails))
+  (claims
+    (claim answer proved "A x B and A x C are both empty, since A is empty; B is all the Integers and C is empty, so B and C differ (0 is in B, not in C)")))

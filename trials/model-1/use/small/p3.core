@@ -1,0 +1,34 @@
+(problem "Chord BC of a circle of radius 5"
+  (given
+    (let-be O Point)
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    (suppose (equal (distance O A) (real 5)))
+    (suppose (equal (distance O B) (real 5)))
+    (suppose (equal (distance O C) (real 5)))
+    (suppose (equal (distance A B) (real 6)))
+    (suppose (equal (distance A C) (real 8))))
+  (find (every (d Real))
+    (equal (distance B C) d))
+  (answer
+    (when (equal O (midpoint B C)) (is d (real 10)))
+    (when (and (not (equal (real 5) (real 0))) (not (equal O (midpoint B C))))
+      (is d (divide (real 14) (real 5)))))
+  (working
+    (start (equal (distance B C) d))
+    (so
+      (or (equal (power (distance B C) 2) (real 100))
+          (equal (multiply (real 25) (power (distance B C) 2)) (real 196)))
+      (by "put O at the origin: from the three distances, A.B = 7 and A.C = -7; B and C are then at 5 from O, so B.C is -25 or 527/25; BC^2 = 50 - 2 B.C gives 100 or 196/25"))
+    (cases
+      (when (equal O (midpoint B C))
+        (same (equal d (real 10))
+          (by "O is the midpoint of BC, so BC is a diameter, of length 10")))
+      (when (and (not (equal (real 5) (real 0))) (not (equal O (midpoint B C))))
+        (same (equal d (divide (real 14) (real 5)))
+          (by "here BC^2 is not 100, so it is 196/25 and BC = 14/5")))))
+  (claims
+    (claim right proved "with A = (5, 0), B = (1.4, 4.8), C = (-1.4, 4.8) on the circle of radius 5, AB = 6, AC = 8, BC = 2.8; with C = (-1.4, -4.8), BC = 10")
+    (claim complete proved "the vector argument in the working shows BC^2 is 100 or 196/25 and nothing else")
+    (claim covering proved "O is the midpoint of BC, or it is not")))

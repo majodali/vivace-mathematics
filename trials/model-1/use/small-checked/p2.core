@@ -1,0 +1,13 @@
+(problem "Cartesian product cancellation"
+  (given
+    (declare-type T)
+    (let-be A (Set T))
+    (let-be B (Set T))
+    (let-be C (Set T))
+    (suppose (equal (product A B) (product A C))))
+  (decide (equal B C))
+  (answer (not-known "the usual answer is no, with A empty and B, C distinct; the form cannot give such B and C unless T has an element, and it does not say T is nonempty; if T is empty the answer is yes"))
+  (working
+    (start (equal B C)))
+  (claims
+    (claim answer proved "the answer depends on T: if T is empty, every set of T is the empty set and the answer is yes; if T has an element, a counterexample has A empty and B, C distinct, which needs two sets over T")))

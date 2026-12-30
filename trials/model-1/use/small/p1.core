@@ -1,0 +1,63 @@
+(problem "Quadratic in x with a parameter a"
+  (given
+    (let-be a Real))
+  (find (every (x Real))
+    (equal
+      (add
+        (add (multiply (subtract (power a 2) (real 1)) (power x 2))
+          (multiply (real 2) (add a (real 1)) x))
+        (real 1))
+      (real 0)))
+  (answer
+    (when (at-most a (negate (real 1))) none)
+    (when (and (not (equal (real 4) (real 0))) (equal a (real 1)))
+      (is x (divide (negate (real 1)) (real 4))))
+    (when (and (at-most (real 0) (multiply (real 2) (add a (real 1))))
+               (not (equal (subtract (power a 2) (real 1)) (real 0))))
+      (is x (divide (add (negate (add a (real 1))) (sqrt (multiply (real 2) (add a (real 1)))))
+                    (subtract (power a 2) (real 1))))
+      (is x (divide (subtract (negate (add a (real 1))) (sqrt (multiply (real 2) (add a (real 1)))))
+                    (subtract (power a 2) (real 1))))))
+  (working
+    (start
+      (equal
+        (add
+          (add (multiply (subtract (power a 2) (real 1)) (power x 2))
+            (multiply (real 2) (add a (real 1)) x))
+          (real 1))
+        (real 0)))
+    (cases
+      (when (at-most a (negate (real 1)))
+        (cases
+          (when (equal a (negate (real 1)))
+            (same (not true) (by "with a = -1 the equation reads 1 = 0")))
+          (when (less a (negate (real 1)))
+            (same
+              (equal (power (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1))) 2)
+                     (multiply (real 2) (add a (real 1))))
+              (by "a^2 - 1 is not 0 here; multiply the equation by a^2 - 1 and complete the square"))
+            (same (not true) (by "a square is at least 0, and 2(a + 1) is below 0")))))
+      (when (and (not (equal (real 4) (real 0))) (equal a (real 1)))
+        (same (equal (add (multiply (real 4) x) (real 1)) (real 0))
+          (by "a = 1: the x-squared term has coefficient 0, and 2(a + 1) = 4"))
+        (same (equal x (divide (negate (real 1)) (real 4)))
+          (by "subtract 1, then divide by 4")))
+      (when (and (at-most (real 0) (multiply (real 2) (add a (real 1))))
+                 (not (equal (subtract (power a 2) (real 1)) (real 0))))
+        (let s (sqrt (multiply (real 2) (add a (real 1)))))
+        (same
+          (equal (power (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1))) 2)
+                 (multiply (real 2) (add a (real 1))))
+          (by "the same step as in the first case, valid since a^2 - 1 is not 0"))
+        (same
+          (or (equal (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1))) s)
+              (equal (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1))) (negate s)))
+          (by "s^2 = 2(a + 1), so a square equal to 2(a + 1) is a square of s or of -s"))
+        (same
+          (or (equal x (divide (add (negate (add a (real 1))) s) (subtract (power a 2) (real 1))))
+              (equal x (divide (subtract (negate (add a (real 1))) s) (subtract (power a 2) (real 1)))))
+          (by "subtract a + 1 from each side and divide by a^2 - 1, which is not 0")))))
+  (claims
+    (claim right proved "each root is put back: the inside of the square is s or -s, so the square is s^2 = 2(a + 1) and the equation holds; for a = 1, 4(-1/4) + 1 = 0")
+    (claim complete proved "the cases a <= -1 (no root), a = 1 (one root) and the rest (two roots) are all the real x there are")
+    (claim covering proved "a <= -1, a = 1, and 2(a + 1) >= 0 with a^2 - 1 not 0 leave no real a out")))

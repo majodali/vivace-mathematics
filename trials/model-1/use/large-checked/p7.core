@@ -1,0 +1,40 @@
+; c is the length in cm of the piece bent into the circle. The other piece is 100 - c.
+; Both pieces have a length more than 0: a wire that is not cut is not two pieces.
+(problem "A wire for a circle and a square"
+  (given
+    ; the area of a circle c around, whose radius is c / (2 pi)
+    (let disc (map (c Real) (multiply pi (power (divide c (multiply (real 2) pi)) 2))))
+    ; the area of a square s around, whose side is s / 4
+    (let square (map (s Real) (power (divide s (real 4)) 2)))
+    (let total (map (c Real) (add (call disc c) (call square (subtract (real 100) c))))))
+  (find (every (c Real))
+    (and (less (real 0) c) (less c (real 100))
+         (for-every (map (p Real (and (less (real 0) p) (less p (real 100))))
+           (at-most (call total p) (call total c))))))
+  (answer none)
+  (working
+    (start
+      (and (less (real 0) c) (less c (real 100))
+           (for-every (map (p Real (and (less (real 0) p) (less p (real 100))))
+             (at-most (call total p) (call total c))))))
+    (may-add
+      (there-is (map (h Real (and (less (real 0) h) (less h c) (less h (subtract (real 100) c))))
+        (and (at-most (call total (subtract c h)) (call total c))
+             (at-most (call total (add c h)) (call total c)))))
+      (by "take h to be half the smaller of c and 100 - c, which are both more than 0. Then c - h and c + h are both more than 0 and less than 100"))
+    (may-add
+      (there-is (map (h Real (less (real 0) h))
+        (at-most (add (call total (subtract c h)) (call total (add c h)))
+                 (multiply (real 2) (call total c)))))
+      (by "add the two"))
+    (may-add
+      (there-is (map (h Real (less (real 0) h))
+        (at-most (multiply (add (divide (real 1) (multiply (real 2) pi)) (divide (real 1) (real 8)))
+                           (power h 2))
+                 (real 0))))
+      (by "total(p) = p^2 / (4 pi) + (100 - p)^2 / 16, so total(c - h) + total(c + h) - 2 total(c) = (1 / (2 pi) + 1 / 8) h^2"))
+    (may-add (not true)
+      (by "h is more than 0, so the left side is more than 0")))
+  (claims
+    (claim right proved "no cut is given as a solution, so there is nothing to put in")
+    (claim complete proved "a cut that is best would lead to what is false, by the working: whatever the cut, moving it a little one way or the other makes the two areas together larger. So no cut into two pieces is best. The areas together are always less than 2500 / pi, about 795.8 square cm, and come as near to it as you like as the piece for the circle comes near to the whole wire. If the piece for the square may have length 0, the best is to bend the whole wire into the circle, which gives exactly 2500 / pi")))

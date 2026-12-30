@@ -1,0 +1,42 @@
+(problem "Is P on the circle through A, B and C"
+  (given
+    ; the triangle
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    (suppose (and (not (equal A B)) (not (equal A C)) (not (equal B C))))
+    (suppose (not (in A (line B C))))
+    (let-be P Point)
+    ; P is on the line bisecting the angle at A. The point A itself is on that line
+    (suppose (implies (not (equal P A)) (equal (angle B A P) (angle P A C))))
+    ; P is on the perpendicular bisector of B C
+    (suppose (equal (distance P B) (distance P C))))
+  ; some circle, with centre O, goes through A, B, C and P
+  (decide
+    (there-is (map (O Point)
+      (and (equal (distance O A) (distance O B))
+           (equal (distance O A) (distance O C))
+           (equal (distance O A) (distance O P))))))
+  ; the triangle and the point P for which it fails are in the working
+  (answer no)
+  (working
+    ; a triangle with three equal sides, and P the middle of B C
+    (start (and (equal (distance A B) (distance B C))
+                (equal (distance A C) (distance B C))
+                (equal P (midpoint B C))))
+    (may-add (and (equal P (midpoint B C))
+                  (equal (distance P B) (distance P C))
+                  (implies (not (equal P A)) (equal (angle B A P) (angle P A C))))
+      (by "the triangles A B P and A C P have equal sides, so equal angles at A. So this P is as the problem asks"))
+    (may-add
+      (for-every (map (O Point (and (equal (distance O A) (distance O B)) (equal (distance O A) (distance O C))))
+        (less (distance O P) (distance O A))))
+      (by "P is on the chord B C of the circle about O through A, B and C, and is not an end of it, so it is inside the circle"))
+    (may-add
+      (not (there-is (map (O Point)
+        (and (equal (distance O A) (distance O B))
+             (equal (distance O A) (distance O C))
+             (equal (distance O A) (distance O P))))))
+      (by "OP would have to be both equal to OA and less than it")))
+  (claims
+    (claim answer proved "there is a triangle with three equal sides, and with P the middle of BC everything given holds and P is not on the circle, by the working. The same happens whenever AB = AC: the two lines are then one line, and P may be any point of it, while only two of its points are on the circle. When AB and AC are different the two lines meet in one point, and that point is on the circle")))

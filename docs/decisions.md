@@ -2,7 +2,7 @@
 
 Rulings by the maintainer. Numbered M, to keep them apart from the D, L and V of
 the other projects. M1 to M8 answer the first plan, M9 to M16 the first draft, and
-M17 the plan of the first trial. All of 2026-12-30.
+M17 and M18 the first trial. All of 2026-12-30.
 
 ## M1. Problems first
 
@@ -104,3 +104,8 @@ trial material, and the prototype does not start from it. A pilot of four agents
 
 *This bends M2,* which put the trial before any code: agents cannot use the core directly
 with nothing to read it.
+
+## M18. After the pilot: use first, then review
+
+Choice A of [plan.md §7](../trials/model-1/plan.md#7-after-the-pilot): six agents, four writing in
+the core and two reviewing freely.

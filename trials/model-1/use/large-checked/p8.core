@@ -1,0 +1,45 @@
+(problem "Lines through (2, 8) that touch y = x^3"
+  (given
+    (let curve (map (x Real) (power x 3))))
+  ; the line is y = m x + b
+  (find (every (m Real) (b Real))
+    (and (equal (add (multiply m (real 2)) b) (real 8))
+         (there-is (map (t Real) (touches curve (map (x Real) (add (multiply m x) b)) t)))))
+  (answer
+    (solution (is m (real 12)) (is b (real -16)))
+    (solution (is m (real 3)) (is b (real 2))))
+  (working
+    (start
+      (and (equal (add (multiply m (real 2)) b) (real 8))
+           (there-is (map (t Real) (touches curve (map (x Real) (add (multiply m x) b)) t)))))
+    (same
+      (and (equal (add (multiply m (real 2)) b) (real 8))
+           (there-is (map (t Real)
+             (and (equal (power t 3) (add (multiply m t) b))
+                  (equal (multiply (real 3) (power t 2)) m)))))
+      (by "to touch at t is to have the same value and the same slope at t, and the slope of x^3 at t is 3t^2"))
+    (same
+      (there-is (map (t Real)
+        (and (equal m (multiply (real 3) (power t 2)))
+             (equal b (multiply (real -2) (power t 3)))
+             (equal (subtract (multiply (real 6) (power t 2)) (multiply (real 2) (power t 3))) (real 8)))))
+      (by "b = t^3 - m t = -2t^3, then put m and b into 2m + b = 8"))
+    (same
+      (there-is (map (t Real)
+        (and (equal m (multiply (real 3) (power t 2)))
+             (equal b (multiply (real -2) (power t 3)))
+             (equal (multiply (power (subtract t (real 2)) 2) (add t (real 1))) (real 0)))))
+      (by "divide by -2 and factor: t^3 - 3t^2 + 4 = (t - 2)^2 (t + 1)"))
+    (same
+      (there-is (map (t Real)
+        (and (equal m (multiply (real 3) (power t 2)))
+             (equal b (multiply (real -2) (power t 3)))
+             (or (equal t (real 2)) (equal t (real -1))))))
+      (by "a product is 0 just when one of its factors is"))
+    (same
+      (or (and (equal m (real 12)) (equal b (real -16)))
+          (and (equal m (real 3)) (equal b (real 2))))
+      (by "put in t = 2 and t = -1")))
+  (claims
+    (claim right proved "every step of the working is `same`. y = 12x - 16 touches the curve at (2, 8) itself, and y = 3x + 2 touches it at (-1, -1)")
+    (claim complete proved "every step of the working is `same`, which leaves no other line of the form y = m x + b. The one line through (2, 8) not of that form is x = 2, and it is not a tangent: the tangent at (2, 8) has slope 12")))

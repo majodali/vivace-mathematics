@@ -1,0 +1,27 @@
+(problem "Lines through (2, 8) tangent to y = x cubed"
+  (given
+    (let f (map (x Real) (power x 3))))
+  (find (every (m Real) (c Real) (t Real))
+    (and (equal (add (multiply m (real 2)) c) (real 8))
+         (touches f (map (x Real) (add (multiply m x) c)) t)))
+  (answer
+    (when true
+      (solution (is m (real 12)) (is c (negate (real 16))) (is t (real 2)))
+      (solution (is m (real 3)) (is c (real 2)) (is t (negate (real 1))))))
+  (working
+    (start (and (equal (add (multiply m (real 2)) c) (real 8))
+                (touches f (map (x Real) (add (multiply m x) c)) t)))
+    (may-add (and (equal (power t 3) (add (multiply m t) c))
+                  (equal (multiply (real 3) (power t 2)) m))
+      (by "touching at t: the curve and the line agree there, and their slopes agree, the slope of x cubed being 3 t^2"))
+    (same (equal (multiply (power (subtract t (real 2)) 2) (add t (real 1))) (real 0))
+      (by "substitute c = 8 - 2m and m = 3 t^2 into t^3 = m t + c, which gives 2 t^3 - 6 t^2 + 8 = 0, and (t-2)^2 (t+1) = t^3 - 3 t^2 + 4"))
+    (cases
+      (when (equal t (real 2))
+        (same (and (equal m (real 12)) (equal c (negate (real 16)))) (by "m = 3 t^2 = 12 and c = 8 - 2m = -16")))
+      (when (equal t (negate (real 1)))
+        (same (and (equal m (real 3)) (equal c (real 2))) (by "m = 3 t^2 = 3 and c = 8 - 2m = 2")))))
+  (claims
+    (claim right proved "y = 12x - 16 meets y = x^3 at x = 2 with the same slope, and y = 3x + 2 meets it at x = -1 with the same slope; both pass through (2, 8)")
+    (claim complete proved "every touching line has m = 3 t^2 with (t-2)^2 (t+1) = 0, so t = 2 or t = -1")
+    (claim covering proved "t = 2 or t = -1 are the only roots of t^3 - 3t^2 + 4")))

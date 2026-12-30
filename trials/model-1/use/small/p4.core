@@ -1,0 +1,34 @@
+(problem "Largest value of x^2 - 2ax on the interval from 0 to 1"
+  (given
+    (let-be a Real))
+  (find (every (x Real))
+    (and (at-most (real 0) x) (at-most x (real 1))
+      (for-every (map (y Real (and (at-most (real 0) y) (at-most y (real 1))))
+        (at-most
+          (subtract (power y 2) (multiply (real 2) a y))
+          (subtract (power x 2) (multiply (real 2) a x)))))))
+  (answer
+    (when (less (multiply (real 2) a) (real 1)) (is x (real 1)))
+    (when (equal (multiply (real 2) a) (real 1)) (is x (real 0)) (is x (real 1)))
+    (when (less (real 1) (multiply (real 2) a)) (is x (real 0))))
+  (working
+    (start
+      (and (at-most (real 0) x) (at-most x (real 1))
+        (for-every (map (y Real (and (at-most (real 0) y) (at-most y (real 1))))
+          (at-most
+            (subtract (power y 2) (multiply (real 2) a y))
+            (subtract (power x 2) (multiply (real 2) a x)))))))
+    (cases
+      (when (less (multiply (real 2) a) (real 1))
+        (same (equal x (real 1))
+          (by "for 0 <= x <= 1, x^2 - 2ax = x(1 - 2a) - x(1 - x) and x(1 - x) >= 0; so the value is at most x(1 - 2a), which is below 1 - 2a = value at 1 unless x = 1")))
+      (when (equal (multiply (real 2) a) (real 1))
+        (same (or (equal x (real 0)) (equal x (real 1)))
+          (by "with 2a = 1 the value is x^2 - x = -x(1 - x), which is 0 at x = 0 and x = 1 and below 0 between them")))
+      (when (less (real 1) (multiply (real 2) a))
+        (same (equal x (real 0))
+          (by "the value is x(1 - 2a) - x(1 - x) < 0 for 0 < x <= 1, while the value at 0 is 0 and 1 - 2a < 0 is the value at 1")))))
+  (claims
+    (claim right proved "the value at the chosen points is 1 - 2a (at x = 1), or 0 (at x = 0), and 0 = 1 - 2a = 0 when 2a = 1")
+    (claim complete proved "the identity x^2 - 2ax = x(1 - 2a) - x(1 - x) shows every other x is strictly below the chosen value")
+    (claim covering proved "2a < 1, 2a = 1 and 2a > 1 leave no a out")))

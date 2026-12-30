@@ -1,0 +1,35 @@
+(problem "Point at distances d and 2d from A and B, 10 apart"
+  (given
+    (let-be A Point)
+    (let-be B Point)
+    (suppose (equal (distance A B) (real 10)))
+    (let-be P Point)
+    (let-be Q Point)
+    (let-be d Real)
+    (suppose (equal (distance P Q) d))
+    (suppose (less (real 0) d)))
+  (find (every (C Point))
+    (and (equal (distance A C) d)
+         (equal (distance B C) (multiply (real 2) d))))
+  (answer
+    (when (and (at-most (real 10) (multiply (real 3) d)) (at-most d (real 10)))
+      (solution (pick C (set-of (map (X Point)
+                          (and (equal (distance A X) d) (equal (distance B X) (multiply (real 2) d))))))))
+    (when (less (multiply (real 3) d) (real 10)) none)
+    (when (less (real 10) d) none))
+  (working
+    (start (and (equal (distance A C) d) (equal (distance B C) (multiply (real 2) d))))
+    (cases
+      (when (and (at-most (real 10) (multiply (real 3) d)) (at-most d (real 10)))
+        (may-add (there-is (map (C Point) (and (equal (distance A C) d) (equal (distance B C) (multiply (real 2) d)))))
+          (by "triangle inequality for A, B and C: |2d - d| <= AB <= 3d, so the circle of radius d about A and the circle of radius 2d about B meet. Construction: draw the circle about A through a point X at distance d from A (the compass takes the length d from segment PQ), draw the circle about B of radius 2d the same way, and take a point where they cross")))
+      (when (less (multiply (real 3) d) (real 10))
+        (may-add (not (there-is (map (C Point) (and (equal (distance A C) d) (equal (distance B C) (multiply (real 2) d))))))
+          (by "3d < 10: the two circles are too far apart; by AC + CB >= AB, d + 2d >= 10 fails")))
+      (when (less (real 10) d)
+        (may-add (not (there-is (map (C Point) (and (equal (distance A C) d) (equal (distance B C) (multiply (real 2) d))))))
+          (by "d > 10: AC - ... by the triangle inequality 2d - d = d > 10 = AB, so the circle about A lies inside the circle about B and they do not meet")))))
+  (claims
+    (claim right proved "a point C on both circles meets AC = d and BC = 2d; the triangle inequalities give the conditions")
+    (claim complete proved "if 3d < 10 or 10 < d there is no such C, by the triangle inequality; the cases 10 <= 3d and d <= 10 are the only others")
+    (claim covering proved "3d < 10, 10 <= 3d with d <= 10, and 10 < d cover all d > 0")))

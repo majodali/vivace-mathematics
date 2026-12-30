@@ -1,0 +1,46 @@
+(problem "Bisector of A and perpendicular bisector of BC, and the circumcircle"
+  (given
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    (let-be P Point)
+    (suppose (not (equal A B)))
+    (suppose (not (equal A C)))
+    (suppose (not (equal B C)))
+    (suppose (not (in C (line A B)))))
+  (decide
+    (implies
+      (and (and (not (equal P A))
+                (equal (angle B A P) (angle P A C)))
+           (equal (distance P B) (distance P C)))
+      (there-is (map (O Point)
+        (and (equal (distance O A) (distance O P))
+             (equal (distance O B) (distance O P))
+             (equal (distance O C) (distance O P)))))))
+  (answer no)
+  (working
+    (start (implies
+      (and (and (not (equal P A)) (equal (angle B A P) (angle P A C)))
+           (equal (distance P B) (distance P C)))
+      (there-is (map (O Point)
+        (and (equal (distance O A) (distance O P))
+             (equal (distance O B) (distance O P))
+             (equal (distance O C) (distance O P)))))))
+    (cases
+      (when (equal (distance A B) (distance A C))
+        (may-add (not (implies
+              (and (and (not (equal P A)) (equal (angle B A P) (angle P A C)))
+                   (equal (distance P B) (distance P C)))
+              (there-is (map (O Point)
+                (and (equal (distance O A) (distance O P))
+                     (equal (distance O B) (distance O P))
+                     (equal (distance O C) (distance O P)))))))
+          (by "the bisector of A is then the axis of symmetry, which is also the perpendicular bisector of BC; so every point of that axis satisfies the hypotheses, and the midpoint of BC is not on the circle, since it lies inside the chord")))
+      (when (not (equal (distance A B) (distance A C)))
+        (may-add (there-is (map (O Point)
+                (and (equal (distance O A) (distance O P))
+                     (equal (distance O B) (distance O P))
+                     (equal (distance O C) (distance O P)))))
+          (by "the two lines are not parallel, so they meet in one point, the midpoint of arc BC not containing A; that point lies on the circumcircle")))))
+  (claims
+    (claim answer proved "for AB = AC the midpoint M of BC satisfies both conditions but is inside the circle through A, B, C, so the answer is no; for AB not equal AC the answer is yes")))

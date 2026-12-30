@@ -1,0 +1,24 @@
+(problem "Bisector at A and perpendicular bisector of BC"
+  (decide
+    (for-every (map (A Point)
+      (for-every (map (B Point)
+        (for-every (map (C Point)
+          (for-every (map (P Point)
+            (implies
+              (and (not (equal A B)) (not (equal B C)) (not (equal A C))
+                   (not (in C (line A B)))
+                   (or (equal P A)
+                       (and (not (equal P A)) (equal (angle B A P) (angle P A C))))
+                   (equal (distance P B) (distance P C)))
+              (there-is (map (O Point)
+                (and (equal (distance O A) (distance O P))
+                     (equal (distance O B) (distance O P))
+                     (equal (distance O C) (distance O P)))))))))))))))
+  (answer no)
+  (working
+    (start
+      (for-every (map (A Point) (for-every (map (B Point) true)))))
+    (so (not true)
+      (by "counterexample: AB = AC, and P the midpoint of BC. Then the bisector at A is the axis of the triangle, which is also the perpendicular bisector of BC, so P is on both lines; P lies strictly inside the circle through A, B, C, so it is not on it. The form cannot name such a triangle, so this is described in words.")))
+  (claims
+    (claim answer proposed "the isosceles counterexample is described in words only; the form has no way to name a particular point")))

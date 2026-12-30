@@ -1,0 +1,24 @@
+; T and U are the types of the things in the sets: T for A, U for B and C.
+(problem "Does A x B = A x C make B = C"
+  (given
+    (declare-type T)
+    (declare-type U)
+    (let-be A (Set T))
+    (let-be B (Set U))
+    (let-be C (Set U))
+    (suppose (equal (product A B) (product A C))))
+  (decide (equal B C))
+  (answer no
+    (for-instance
+      (is A (empty T))
+      (is B (set-of (map (u U) true)))
+      (is C (empty U))))
+  (working
+    (start (equal A (empty T)))
+    (may-add (and (equal (product A B) (empty (Tuple T U)))
+                  (equal (product A C) (empty (Tuple T U))))
+      (by "a pair in A x B or in A x C needs a first part in A, and A has no member"))
+    (may-add (equal (product A B) (product A C))
+      (by "both are the empty set, whatever B and C are")))
+  (claims
+    (claim answer proved "with A empty, A x B and A x C are both empty, so they are equal. B holds everything of type U and C holds nothing, so B is not C. This takes U to be a type of something, that is, to have at least one member: any one will do, for example B = {1} and C empty")))

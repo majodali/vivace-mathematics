@@ -1,0 +1,37 @@
+; A wire 100 cm long is cut into two pieces. One piece is bent into a circle and the other
+; into a square. How should it be cut so that the two areas together are as large as possible?
+(problem "Cutting a wire"
+  (given
+    ; Lengths are in cm and areas in square cm. For a piece of length t bent into a circle, and
+    ; the other, of length 100 - t, bent into a square: the radius is t / (2 pi), the side is
+    ; (100 - t) / 4, and this is the two areas together.
+    (let total
+      (map (t Real)
+        (add (multiply pi (power (divide t (multiply (real 2) pi)) 2))
+             (power (divide (subtract (real 100) t) (real 4)) 2)))))
+  ; x is the length of the piece bent into the circle. There are two pieces, so each has a
+  ; length more than 0.
+  (find (every (x Real))
+    (and (less (real 0) x)
+         (less x (real 100))
+         (for-every (map (t Real (and (less (real 0) t) (less t (real 100))))
+           (at-most (call total t) (call total x))))))
+  ; No cut is best. The areas together are always less than 2500/pi, and come as near to it as
+  ; you like when the piece for the circle is near enough to the whole wire. If the wire could be
+  ; left uncut, all of it for the circle would be best, with area 2500/pi, about 796 square cm.
+  (answer none)
+  (working
+    (start
+      (and (less (real 0) x)
+           (less x (real 100))
+           (for-every (map (t Real (and (less (real 0) t) (less t (real 100))))
+             (at-most (call total t) (call total x))))))
+    (may-add
+      (and (less (real 0) x)
+           (less x (real 100))
+           (at-most (divide (real 2500) pi) (call total x)))
+      (by "total(t) is t^2 / (4 pi) + (100 - t)^2 / 16, so total(100 - s) is more than 2500/pi - 50 s / pi for every s between 0 and 100. If total(x) were less than 2500/pi, a small enough s would make total(100 - s) more than total(x)"))
+    (same (not true)
+      (by "2500/pi - total(x) is (100 - x) ((100 + x) / (4 pi) - (100 - x) / 16). For x between 0 and 100 both factors are more than 0, since 4 pi is less than 16, so total(x) is less than 2500/pi")))
+  (claims
+    (claim complete proved "each line of the working follows from the one before, and the last never holds, so there is no solution")))

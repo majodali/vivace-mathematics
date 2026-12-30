@@ -1,0 +1,54 @@
+; A circle has radius 5. A, B and C are points on it, with AB = 6 and AC = 8. How long is BC?
+(problem "Two chords from one point"
+  (given
+    (let-be O Point)              ; the centre of the circle
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    (suppose (equal (distance O A) (real 5)))
+    (suppose (equal (distance O B) (real 5)))
+    (suppose (equal (distance O C) (real 5)))
+    (suppose (equal (distance A B) (real 6)))
+    (suppose (equal (distance A C) (real 8))))
+  (find (the (d Real))
+    (equal d (distance B C)))
+  ; What is given fits two figures. In one, B and C are on opposite sides of the line OA, and
+  ; BC is a diameter. In the other they are on the same side of it.
+  (answer
+    (when (equal O (midpoint B C))
+      (is d (real 10)))
+    (when (not (equal O (midpoint B C)))
+      (is d (divide (real 14) (real 5)))))
+  (working
+    (start (equal d (distance B C)))
+    (same
+      (and (equal d (distance B C))
+           (equal (add (multiply (real 25) (power d 4))
+                       (multiply (negate (real 2696)) (power d 2))
+                       (real 19600))
+                  (real 0)))
+      (by "take the arrows from O to A, B and C. Their dot products are OA.OB = (25 + 25 - 36)/2 = 7, OA.OC = (25 + 25 - 64)/2 = -7 and OB.OC = (50 - d^2)/2, and each with itself is 25. The determinant of these nine numbers is 0, and 4 times it, with the sign changed, is the left side")
+      (cites "the determinant of the dot products of three vectors of a plane is 0"))
+    (same
+      (and (equal d (distance B C))
+           (equal (multiply (subtract (power d 2) (real 100))
+                            (subtract (multiply (real 25) (power d 2)) (real 196)))
+                  (real 0)))
+      (by "factor the left side"))
+    (same
+      (and (equal d (distance B C))
+           (or (equal d (real 10)) (equal d (divide (real 14) (real 5)))))
+      (by "a distance is not negative, and 196/25 is the square of 14/5"))
+    (cases
+      (when (equal O (midpoint B C))
+        (same (equal d (real 10))
+          (by "BC is then twice OB, which is 5")))
+      (when (not (equal O (midpoint B C)))
+        (same (equal d (divide (real 14) (real 5)))
+          (by "BC is not 10: if it were, OB + OC would be BC, so O would be on the segment BC, 5 from each end, and so its midpoint")))))
+  (claims
+    (claim right proved "every step of the working is `same`"
+      (rests-on "the determinant of the dot products of three vectors of a plane is 0"))
+    (claim complete proved "every step of the working is `same`"
+      (rests-on "the determinant of the dot products of three vectors of a plane is 0"))
+    (claim covering proved "the second case is the opposite of the first")))

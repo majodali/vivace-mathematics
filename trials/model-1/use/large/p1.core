@@ -1,0 +1,67 @@
+; Solve for the real number x, where a is a given real number:
+; (a^2 - 1) x^2 + 2 (a + 1) x + 1 = 0
+(problem "An equation with a parameter"
+  (given
+    (let-be a Real))
+  (find (every (x Real))
+    (equal
+      (add (multiply (subtract (power a 2) (real 1)) (power x 2))
+           (multiply (real 2) (add a (real 1)) x)
+           (real 1))
+      (real 0)))
+  (answer
+    (when (at-most a (negate (real 1)))
+      none)
+    (when (equal a (real 1))
+      (is x (negate (divide (real 1) (real 4)))))
+    (when (and (less (negate (real 1)) a) (not (equal a (real 1))))
+      (is x (divide (add (negate (add a (real 1))) (sqrt (multiply (real 2) (add a (real 1)))))
+                    (subtract (power a 2) (real 1))))
+      (is x (divide (subtract (negate (add a (real 1))) (sqrt (multiply (real 2) (add a (real 1)))))
+                    (subtract (power a 2) (real 1))))))
+  (working
+    (start
+      (equal
+        (add (multiply (subtract (power a 2) (real 1)) (power x 2))
+             (multiply (real 2) (add a (real 1)) x)
+             (real 1))
+        (real 0)))
+    (cases
+      (when (at-most a (negate (real 1)))
+        (same
+          (equal
+            (add (power (add (multiply (add a (real 1)) x) (real 1)) 2)
+                 (multiply (real 2) (negate (add a (real 1))) (power x 2)))
+            (real 0))
+          (by "a^2 - 1 is (a + 1)^2 - 2 (a + 1), so the left side is ((a + 1) x + 1)^2 - 2 (a + 1) x^2"))
+        (same (not true)
+          (by "a + 1 is at most 0, so neither term is negative and both must be 0. Then (a + 1) x = -1 and (a + 1) x^2 = 0, but (a + 1) x^2 is then -x, so x = 0 and (a + 1) x = 0, not -1")))
+      (when (equal a (real 1))
+        (same (equal (add (multiply (real 4) x) (real 1)) (real 0))
+          (by "put 1 for a"))
+        (same (equal x (negate (divide (real 1) (real 4))))
+          (by "take 1 from both sides, then divide by 4")))
+      (when (and (less (negate (real 1)) a) (not (equal a (real 1))))
+        (same
+          (equal
+            (power (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1))) 2)
+            (multiply (real 2) (add a (real 1))))
+          (by "multiply by a^2 - 1, which is not 0 here, and complete the square: (a + 1)^2 - (a^2 - 1) is 2 (a + 1)"))
+        (same
+          (or
+            (equal (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1)))
+                   (sqrt (multiply (real 2) (add a (real 1)))))
+            (equal (add (multiply (subtract (power a 2) (real 1)) x) (add a (real 1)))
+                   (negate (sqrt (multiply (real 2) (add a (real 1)))))))
+          (by "2 (a + 1) is more than 0 here, so it has the two square roots"))
+        (same
+          (or
+            (equal x (divide (add (negate (add a (real 1))) (sqrt (multiply (real 2) (add a (real 1)))))
+                             (subtract (power a 2) (real 1))))
+            (equal x (divide (subtract (negate (add a (real 1))) (sqrt (multiply (real 2) (add a (real 1)))))
+                             (subtract (power a 2) (real 1)))))
+          (by "take a + 1 from both sides, then divide by a^2 - 1, which is not 0 here")))))
+  (claims
+    (claim right proved "every step of the working is `same`, so each value given is a solution in its case")
+    (claim complete proved "every step of the working is `same`")
+    (claim covering proved "a is at most -1, or it is more than -1, and then it is 1 or it is not")))

@@ -7,25 +7,32 @@ Written 2026-12-30. Keep it current: a new session reads this first.
 The charter, the core model and twelve example files are written, and brought into line with
 the maintainer's review (M1 to M16, [decisions.md](decisions.md)). The prototype has no code.
 
-The pilot of the first trial has run. Four agents solved sixteen problems freely, fourteen with
-traps, and got every one right ([pilot](../trials/model-1/pilot/README.md)). So the solving
-half of the trial can show nothing, and has to change. A throwaway checker for the core's
-plain form is written, for the trial only (M17).
+The first trial has run ([plan.md §8](../trials/model-1/plan.md#8-after-part-a)):
 
-Added in that review: geometry problems and constructions, values that a problem defines for
+- Agents can write in the core directly, from one page of reference. No written view is needed
+  for them.
+- It did not make them more right. Working freely, they missed no trap in 32 answers and no
+  planted mistake in 12 reviews.
+- They wrote "proved" 67 times with nothing proved. The level of a claim has to come from a tool.
+- The core has gaps, listed in [use](../trials/model-1/use/README.md#what-the-core-lacks).
+
+A throwaway checker for the core's plain form was written for the trial only (M17).
+
+Added in the maintainer's review: geometry problems and constructions, values that a problem defines for
 itself, and types of problem that carry defaults.
 
 ## Waiting for the maintainer
 
-- What the trial does next: three choices, with a recommendation, in
-  [plan.md §7](../trials/model-1/plan.md#7-after-the-pilot-proposed).
+- What the model is for, now that its first reason has no support: four choices, with a
+  recommendation, in [plan.md §8](../trials/model-1/plan.md#8-after-part-a).
+- The mends proposed for the core, in [use](../trials/model-1/use/README.md#what-the-core-lacks).
 - Anything to correct in [model.md §11](model.md#11-chosen-since-the-review-open-to-correction).
 
 ## Next
 
-1. The trial, as ruled after the pilot.
-2. Its results, and what they lead to by the table agreed beforehand.
-3. The algebra increment, planned in detail.
+1. The ruling on what the model is for. The charter's purpose and order of work follow from it.
+2. The mends to the core, once agreed.
+3. The first build, planned in detail.
 
 ## Notes
 

@@ -1,0 +1,61 @@
+; a is a given real number. Among the real numbers x from 0 to 1, both included, where is
+; x^2 - 2 a x largest?
+(problem "Largest value on a range"
+  (given
+    (let-be a Real)
+    (let f (map (t Real) (subtract (power t 2) (multiply (real 2) a t)))))
+  (find (every (x Real))
+    (and (at-most (real 0) x)
+         (at-most x (real 1))
+         (for-every (map (t Real (and (at-most (real 0) t) (at-most t (real 1))))
+           (at-most (call f t) (call f x))))))
+  (answer
+    (when (less a (divide (real 1) (real 2)))
+      (is x (real 1)))
+    (when (equal a (divide (real 1) (real 2)))
+      (is x (real 0))
+      (is x (real 1)))
+    (when (less (divide (real 1) (real 2)) a)
+      (is x (real 0))))
+  (working
+    (start
+      (and (at-most (real 0) x)
+           (at-most x (real 1))
+           (for-every (map (t Real (and (at-most (real 0) t) (at-most t (real 1))))
+             (at-most (call f t) (call f x))))))
+    (cases
+      (when (less a (divide (real 1) (real 2)))
+        (same
+          (and (at-most (real 0) x)
+               (at-most x (real 1))
+               (equal (call f x) (subtract (real 1) (multiply (real 2) a))))
+          (by "f(t) is t (1 - 2 a) - t (1 - t). For t from 0 to 1 that is at most 1 - 2 a, since 1 - 2 a is more than 0, and f(1) is 1 - 2 a, so 1 - 2 a is the largest value"))
+        (same
+          (and (at-most (real 0) x)
+               (at-most x (real 1))
+               (equal (multiply (subtract x (real 1))
+                                (add x (subtract (real 1) (multiply (real 2) a))))
+                      (real 0)))
+          (by "take 1 - 2 a from both sides and factor"))
+        (same (equal x (real 1))
+          (by "x is at least 0 and 1 - 2 a is more than 0, so the second factor is not 0")))
+      (when (equal a (divide (real 1) (real 2)))
+        (same
+          (and (at-most (real 0) x)
+               (at-most x (real 1))
+               (equal (multiply x (subtract x (real 1))) (real 0)))
+          (by "f(t) is t (t - 1). For t from 0 to 1 that is at most 0, and f(0) is 0, so 0 is the largest value"))
+        (same (or (equal x (real 0)) (equal x (real 1)))
+          (by "a product is 0 when one of its factors is, and both 0 and 1 are in the range")))
+      (when (less (divide (real 1) (real 2)) a)
+        (same
+          (and (at-most (real 0) x)
+               (at-most x (real 1))
+               (equal (multiply x (subtract x (multiply (real 2) a))) (real 0)))
+          (by "f(t) is t (t - 2 a). For t from 0 to 1 that is at most 0, since t is less than 2 a, and f(0) is 0, so 0 is the largest value"))
+        (same (equal x (real 0))
+          (by "x is at most 1 and 2 a is more than 1, so the second factor is not 0")))))
+  (claims
+    (claim right proved "every step of the working is `same`")
+    (claim complete proved "every step of the working is `same`")
+    (claim covering proved "a is less than 1/2, equal to it or more than it")))

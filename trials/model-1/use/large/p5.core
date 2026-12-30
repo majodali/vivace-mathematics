@@ -1,0 +1,50 @@
+; A and B are two points of a plane, 10 apart, and you are given a segment of length d.
+; Say how to construct, with straightedge and compasses, a point C of the plane that is
+; at distance d from A and at distance 2d from B.
+(problem "A point at given distances from two points"
+  (given
+    (let-be A Point)
+    (let-be B Point)
+    (suppose (equal (distance A B) (real 10)))
+    (let-be S Point)              ; the ends of the given segment, which may be anywhere
+    (let-be T Point)
+    (let d (distance S T)))
+  ; That C is to be made with straightedge and compasses cannot be said in `find`. The answer
+  ; keeps to it: every step is a line through two points already there, a circle with its centre
+  ; at one such point and through another, a point where these meet, a point taken freely on a
+  ; circle, or the midpoint of two points, which is itself a standard construction.
+  (find (one (C Point))
+    (and (equal (distance A C) d)
+         (equal (distance B C) (multiply (real 2) d))))
+  (answer
+    (when (and (at-most (divide (real 10) (real 3)) d) (at-most d (real 10)))
+      (solution
+        ; carry the length d to A
+        (is N (midpoint A S))
+        (pick U (circle S T) (not (equal U N)))                              ; T will do, unless it is N
+        (pick E (intersect (line U N) (circle N U)) (not (equal E U)))       ; AE is d
+        ; double it
+        (pick F (intersect (line A E) (circle E A)) (not (equal F A)))       ; AF is 2d
+        ; carry the length 2d to B
+        (is M (midpoint A B))
+        (pick G (intersect (line F M) (circle M F)) (not (equal G F)))       ; BG is 2d
+        ; C is where the two circles meet
+        (pick C (intersect (circle A E) (circle B G)))))
+    (when (or (less d (divide (real 10) (real 3))) (less (real 10) d))
+      none))
+  (working
+    (start
+      (and (equal (distance A C) d)
+           (equal (distance B C) (multiply (real 2) d))))
+    (may-add
+      (and (at-most (real 10) (multiply (real 3) d))
+           (at-most (multiply (real 2) d) (add d (real 10))))
+      (by "AB is at most AC + CB, and CB is at most CA + AB")
+      (cites "the triangle inequality"))
+    (same
+      (and (at-most (divide (real 10) (real 3)) d) (at-most d (real 10)))
+      (by "divide the first by 3, and take d from both sides of the second")))
+  (claims
+    (claim right proved "First case. N is the middle of AS and of UE, so AE = SU = ST = d. E is the middle of AF, so AF = 2d. M is the middle of AB and of FG, so BG = AF = 2d. So a point C on both circles has AC = d and BC = 2d. The circles meet, because their centres are 10 apart, which is at least 2d - d and at most 2d + d. Every line and circle has two different points: d is more than 0, U is not N, and F is not M because AF is at least 20/3 and AM is 5. Second case. By the working, a point C would put d from 10/3 to 10"
+      (rests-on "two circles of a plane meet when the distance between their centres is from the difference of the radii to their sum"))
+    (claim covering proved "the second case is the opposite of the first")))

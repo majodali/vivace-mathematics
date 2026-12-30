@@ -1,0 +1,26 @@
+(problem "Chord BC on a circle of radius 5"
+  (given
+    (let-be O Point)
+    (let-be A Point)
+    (let-be B Point)
+    (let-be C Point)
+    (suppose (equal (distance O A) (real 5)))
+    (suppose (equal (distance O B) (real 5)))
+    (suppose (equal (distance O C) (real 5)))
+    (suppose (equal (distance A B) (real 6)))
+    (suppose (equal (distance A C) (real 8))))
+  (find (every (d Real))
+    (equal d (distance B C)))
+  (answer
+    (when true
+      (is d (divide (real 14) (real 5)))
+      (is d (real 10))))
+  (working
+    (start (and (equal (distance O A) (real 5)) (equal (distance O B) (real 5))
+                (equal (distance O C) (real 5)) (equal (distance A B) (real 6))
+                (equal (distance A C) (real 8))))
+    (may-add (or (equal (distance B C) (divide (real 14) (real 5))) (equal (distance B C) (real 10)))
+      (by "with O at the origin and A = (5, 0), B and C are (7/5, +-24/5) and (-7/5, +-24/5); the same-side pair gives 14/5 and the opposite-side pair gives 10")))
+  (claims
+    (claim right proved "put in the coordinates: B = (7/5, 24/5) gives AB = 6, C = (-7/5, 24/5) gives AC = 8, and BC = 14/5; the opposite signs give BC = 10")
+    (claim complete attested "a SymPy solve of the two circle equations for B and for C gives BC in {10, 14/5} for all four sign choices")))

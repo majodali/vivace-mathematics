@@ -1,0 +1,42 @@
+(problem "Lines through (2, 8) tangent to y = x^3"
+  (find (every (m Real) (c Real))
+    (and (equal (add (multiply m (real 2)) c) (real 8))
+         (there-is (map (t Real)
+           (touches (map (x Real) (power x 3))
+                    (map (x Real) (add (multiply m x) c))
+                    t)))))
+  (answer
+    (solution (is m (real 12)) (is c (negate (real 16))))
+    (solution (is m (real 3)) (is c (real 2))))
+  (working
+    (start
+      (and (equal (add (multiply m (real 2)) c) (real 8))
+           (there-is (map (t Real)
+             (touches (map (x Real) (power x 3))
+                      (map (x Real) (add (multiply m x) c))
+                      t)))))
+    (same
+      (and (equal (add (multiply m (real 2)) c) (real 8))
+           (there-is (map (t Real)
+             (and (equal (power t 3) (add (multiply m t) c))
+                  (equal (multiply (real 3) (power t 2)) m)))))
+      (by "touching at t means the two curves have equal values and equal slopes there; the slope of x^3 at t is 3t^2"))
+    (same
+      (there-is (map (t Real)
+        (and (equal m (multiply (real 3) (power t 2)))
+             (equal c (negate (multiply (real 2) (power t 3))))
+             (equal (add (multiply m (real 2)) c) (real 8)))))
+      (by "the value equation gives c = t^3 - m t = -2t^3; then the point (2, 8) gives 6t^2 - 2t^3 = 8"))
+    (same
+      (there-is (map (t Real)
+        (and (equal (multiply (real 2) (power t 3)) (add (multiply (real 6) (power t 2)) (real -8)))
+             (equal m (multiply (real 3) (power t 2)))
+             (equal c (negate (multiply (real 2) (power t 3)))))))
+      (by "rearranged: t^3 - 3t^2 + 4 = 0"))
+    (same
+      (or (and (equal m (real 12)) (equal c (negate (real 16))))
+          (and (equal m (real 3)) (equal c (real 2))))
+      (by "t^3 - 3t^2 + 4 = (t - 2)^2 (t + 1), so t = 2 (giving m = 12, c = -16) or t = -1 (giving m = 3, c = 2)")))
+  (claims
+    (claim right proved "the line y = 12x - 16 passes through (2, 8) and touches y = x^3 at x = 2; the line y = 3x + 2 passes through (2, 8) and touches at x = -1")
+    (claim complete proved "the factorisation (t - 2)^2 (t + 1) has only the roots 2 and -1")))

@@ -1,0 +1,41 @@
+; The segment given is D E.
+(problem "A point at distance d from A and 2d from B"
+  (given
+    (let-be A Point)
+    (let-be B Point)
+    (suppose (equal (distance A B) (real 10)))
+    (let-be D Point)
+    (let-be E Point)
+    (suppose (not (equal D E)))
+    (let d (distance D E)))
+  (find (one (C Point))
+    (and (equal (distance C A) d)
+         (equal (distance C B) (multiply (real 2) d))))
+  (answer
+    (when (or (less d (divide (real 10) (real 3))) (less (real 10) d))
+      none)
+    (when (and (at-most (divide (real 10) (real 3)) d) (at-most d (real 10)))
+      (solution
+        ; open the compasses to D E and draw the circle of that radius about A
+        (is a-circle (set-of (map (Z Point) (equal (distance A Z) (distance D E)))))
+        ; take any point X on it
+        (pick X a-circle)
+        ; draw the line A X and the circle about X through A. They meet in A and in one more point Y, and A Y is 2d
+        (pick Y (intersect (line A X) (circle X A)) (not (equal Y A)))
+        ; open the compasses to A Y and draw the circle of that radius about B
+        (is b-circle (set-of (map (Z Point) (equal (distance B Z) (distance A Y)))))
+        ; C is any point where the two circles meet
+        (pick C (intersect a-circle b-circle)))))
+  (working
+    (start (and (equal (distance C A) d)
+                (equal (distance C B) (multiply (real 2) d))))
+    (may-add (and (at-most (real 10) (add d (multiply (real 2) d)))
+                  (at-most (multiply (real 2) d) (add d (real 10))))
+      (by "AB is at most AC + CB, and CB is at most CA + AB, with AB = 10") (cites "triangle inequality"))
+    (may-add (and (at-most (divide (real 10) (real 3)) d) (at-most d (real 10)))
+      (by "divide the first by 3, and take d from both sides of the second")))
+  (claims
+    (claim right proved "X is at distance DE = d from A. X is the middle of A Y, so AY = 2d. C is on a-circle, so CA = d, and on b-circle, so CB = AY = 2d. Each thing picked is there: a circle has points, a line through its centre meets it in two points, and a-circle and b-circle meet because the distance 10 of their centres is at least the difference d of their radii and at most their sum 3d. When d is 10/3 or 10 they only touch, and C is on the line A B"
+      (rests-on "two circles in a plane meet when the distance of their centres is from the difference of their radii to the sum"))
+    (claim complete proved "by the working, a point C as asked needs d from 10/3 to 10, so for any other d there is none. Any one C is enough: between 10/3 and 10 there are two, one the mirror image of the other in the line A B")
+    (claim covering proved "d is less than 10/3, or from 10/3 to 10, or more than 10")))

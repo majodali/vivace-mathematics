@@ -1,0 +1,37 @@
+; Find the lines through the point (2, 8) that touch the curve y = x^3 (are tangent to it).
+(problem "Tangents to a cubic through a point"
+  (given
+    (let cube (map (x Real) (power x 3))))
+  ; The line is y = m x + k. This leaves out no line that is asked for: the curve has a slope at
+  ; each of its points, so no upright line is tangent to it.
+  (find (every (m Real) (k Real))
+    (and (equal (add (multiply m (real 2)) k) (real 8))
+         (there-is (map (t Real)
+           (touches cube (map (x Real) (add (multiply m x) k)) t)))))
+  (answer
+    (solution (is m (real 12)) (is k (negate (real 16))))     ; y = 12 x - 16, touching at (2, 8)
+    (solution (is m (real 3)) (is k (real 2))))               ; y = 3 x + 2, touching at (-1, -1)
+  (working
+    (start
+      (and (equal (add (multiply m (real 2)) k) (real 8))
+           (there-is (map (t Real)
+             (touches cube (map (x Real) (add (multiply m x) k)) t)))))
+    (same
+      (there-is (map (t Real)
+        (and (equal m (multiply (real 3) (power t 2)))
+             (equal k (multiply (negate (real 2)) (power t 3)))
+             (equal (add (multiply m (real 2)) k) (real 8)))))
+      (by "to touch at t is to have the same slope there, m = 3 t^2, and the same height, m t + k = t^3, which makes k = -2 t^3"))
+    (same
+      (there-is (map (t Real)
+        (and (equal m (multiply (real 3) (power t 2)))
+             (equal k (multiply (negate (real 2)) (power t 3)))
+             (equal (multiply (power (subtract t (real 2)) 2) (add t (real 1))) (real 0)))))
+      (by "put m and k in the last equation: 6 t^2 - 2 t^3 = 8, which is t^3 - 3 t^2 + 4 = 0, and factor"))
+    (same
+      (or (and (equal m (real 12)) (equal k (negate (real 16))))
+          (and (equal m (real 3)) (equal k (real 2))))
+      (by "t is 2 or -1")))
+  (claims
+    (claim right proved "every step of the working is `same`")
+    (claim complete proved "every step of the working is `same`, and an upright line is not tangent to the curve")))
