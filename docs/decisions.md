@@ -131,3 +131,8 @@ Two goals to add later:
 - **Proposed steps.** "Another goal is to propose reasoning steps and have the system check/prove
   them - for some problems, this may speed up an agent's work, but only when it operates within a
   narrow solution search budget."
+
+## M21. The trial of operations is run, with the three limits
+
+Every claim handed in is proved by the tool; no more wrong answers than the free agents; at most
+twice as much written ([trials/operations-1](../trials/operations-1/README.md)).
