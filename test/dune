@@ -1,0 +1,21 @@
+(library
+ (name exact)
+ (modules exact)
+ (libraries vivace_mathematics))
+
+(executable
+ (name soak)
+ (modules soak)
+ (libraries exact vivace_mathematics))
+
+(test
+ (name run)
+ (modules run)
+ (deps
+  (glob_files ../examples/*.math))
+ (libraries exact vivace_mathematics))
+
+(rule
+ (alias runtest)
+ (action
+  (run ./soak.exe 1 150)))

@@ -116,5 +116,18 @@ the core and two reviewing freely.
 users displaying typeset notation, with the core model as the underlying data model and having
 interactive stepwise operations." The charter did not say so before.
 
-*Under discussion:* the same operations for agents, as text. Proposed in
-[operations.md](operations.md).
+*Then under discussion:* the same operations for agents, as text. Settled in M20.
+
+## M20. Operations are built, algebra first
+
+"Your plan is good, go ahead and build step 1": algebra in one unknown, as text, with the
+mends to the core that it needs ([operations.md](operations.md)). The steps after it are not
+ruled on yet.
+
+Two goals to add later:
+
+- **Theorems as operations, or even conjectures.** "An important goal is to apply theorems as
+  operations (or even conjectures)."
+- **Proposed steps.** "Another goal is to propose reasoning steps and have the system check/prove
+  them - for some problems, this may speed up an agent's work, but only when it operates within a
+  narrow solution search budget."

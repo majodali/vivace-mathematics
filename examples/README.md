@@ -43,3 +43,7 @@ for (M6). `two-triangles.math` and `constructions.math` came with geometry (M14)
 The answers, the values and identities in the working, and the reasons under
 `refused:` were checked with SymPy, Z3 and small programs on 2026-12-30. The wording
 of the steps, and what `support:` expects, were checked by reading only.
+
+`dune test` also runs `quadratic.math` and `two-equations.math` through the prototype. It finds the same
+answers by operations. Its checker accepts the working in the files, but for the one with a `may lose`
+step, which it does not handle yet. The other files need words that the prototype does not have.

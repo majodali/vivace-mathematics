@@ -85,6 +85,8 @@ type operation = {
 - **One name, one operation.** A whole-number power, a real power and a root are three
   operations. `(-8)^(1/3)` has several readings, and the core has no such thing.
 - Operations such as equality exist for every type, always between two of one type.
+- `true` and `false` are statements. A step that shows there is no solution gives `false`,
+  written `none`.
 
 The same statement, as the core holds it and in two views:
 
@@ -116,6 +118,8 @@ gives it one (M10).
 3. In the condition of a `find`, what is owed is added to the condition, and the tool
    says so. `sqrt(x + 6) = x` gains `x + 6 >= 0`.
 4. Elsewhere, anything owed and not shown is reported.
+5. The tool settles what is owed where it can, so that nobody has to write that `a^2 - 1` is not
+   0 when `a` is neither 1 nor -1. What it cannot settle, it asks for.
 
 A problem may define what is otherwise undefined, in two ways
 ([defined-here.math](../examples/defined-here.math)):
@@ -151,6 +155,8 @@ and part =
   | Is of string * expr            (* x = 2; or something made on the way *)
   | Pick of { name : string; from : expr; where : statement }
       (* any one member of a set. It owes that there is one *)
+  | Any of { name : string; where : statement }
+      (* every one that meets this. In 0 x = 0, every real x *)
 
 type answer =
   | Solutions of (statement * solution list) list   (* case by case *)
@@ -162,6 +168,8 @@ type answer =
 - **Two questions are enough.** "Where is V(x) largest" is: find every x for which no
   other y has a larger V(y). "Work out E" is: find the value equal to E. "Prove" is
   `decide`, expecting yes. "Construct" is `find`, with an answer made in steps.
+- **What is given is fixed** before what is looked for. An answer may use it, and may differ by
+  case from one value of it to another.
 - **An answer must be worked out,** not only true. "The integral of x - x^2 from 0 to
   1" equals the area asked for and answers nothing. What a worked-out answer may use
   depends on the type of the problem, below.
@@ -245,9 +253,17 @@ Most mistakes in algebra are a step taken as `same` that is not. So every step s
 which it is. After `may add`, each solution is tried in the first line. After
 `may lose`, what was left out is tried by itself.
 
+**The checker works the relation out for itself,** and does not take it from whoever wrote the
+step. In algebra it does so by one rule. An equation holds where the difference of its sides is 0,
+and several joined by `or` hold where the product of their differences is 0. Where one of
+these is the other times something that is never 0 there, the two statements say the same. Where that
+something may be 0, only one of them follows from the other.
+
 ## 7. How far a claim is proved
 
-There are four levels, and three words for what a claim is about (M3, M11).
+There are four levels, and three words for what a claim is about (M3, M11). **Only a tool gives a
+claim a level.** What a person or an agent writes counts as proposed, whatever they call it. In the
+trial, agents wrote "proved" 67 times with nothing proved.
 
 ```ocaml
 type support =
@@ -391,6 +407,9 @@ with one reading by construction: every operation stands first in its brackets.
 5. The types of problem and their defaults, in the table of §5.
 6. A problem's own views replace the defaults and are not added to them (§9).
 7. The plain form of the core (§10), for the trial.
+8. `true`, `false` and `Any` (§3, §5). An equation can hold for every value, and no answer could
+   say so.
+9. A written level counts as proposed (§7).
 
 Not in the model: "factor this" and "simplify this" ask about the form of an expression
 and not its value. The core cannot ask that yet, and no example needs it.
@@ -418,5 +437,13 @@ In a throwaway program of about 250 lines, which checks types and lists what is 
 - Three problems were written whole in the plain form of §10 and read back: the
   quadratic, the bisector and the two triangles.
 
-Not tried: `By_case`, `Take`, problem types, views, working and claims. Their types have
-only been compiled.
+In the prototype, for algebra in one unknown ([operations.md](operations.md)):
+
+- Expressions, what they owe, `Let_be` and `Suppose`, `Find` of every real, cases, steps, tries, and
+  the three claims about an answer.
+- The working written by hand in two example files was given to the checker. It confirmed the
+  quadratic and the first of Two equations. The second has a `may lose` step, which it does not
+  handle yet.
+
+Not tried: `By_case`, `Take`, problem types, views, and claims other than those about an answer.
+Their types have only been compiled.

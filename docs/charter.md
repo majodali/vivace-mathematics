@@ -46,6 +46,8 @@ belongs to
 | U9 | Construct a figure with given tools, see it built step by step, and know that it always works | Constructions |
 | U10 | Say what a problem takes `1/0` or `0^0` to be, where that matters | Defined here |
 | U11 | Find a solution step by step, in typeset notation, by choosing operations that the tool carries out (M19) | Quadratic; Two equations |
+| U12 | Apply a theorem, or a conjecture, as an operation, and see what the result then rests on (M20) | Later: Semicircle; Two triangles |
+| U13 | Propose a step, and have the tool prove it, break it, or say that it could not settle it within a set budget (M20) | Later |
 
 ## 4. Principles
 
@@ -67,7 +69,8 @@ belongs to
 
 ## 5. Tools
 
-OCaml, as in the other Vivace projects. SymPy proposes answers and steps. Z3 looks
+OCaml, as in the other Vivace projects. Operations carry out most steps, and our own checker confirms
+them with no solver at all. Beyond that, SymPy proposes answers and steps. Z3 looks
 for a case that breaks a claim. Neither is believed on its word: our own checker
 confirms what it can, and the rest is reported as resting on the tool that said it
 (M4).
@@ -87,15 +90,19 @@ included, and a short review. Only the next one is planned in detail.
 |---|---|---|---|
 | 0 | Charter, core model, examples | | The maintainer's review |
 | 1 | A trial with agents, before the prototype | 0 | §7 |
-| 2 | **Algebra.** Typed expressions, read and printed; where each is defined; cases; steps; the first page with notation and curves | 1 | Quadratic; Two equations; the first of Defined here |
-| 3 | **Finite things.** Sets and graphs, settled by going through every case; region and graph diagrams | 2 | Sets; Bridges |
-| 4 | **Calculus of one variable.** Slopes, areas, largest and smallest; results that are cited, then reused | 2 | Open box; Area |
-| 5a | **Geometry: figures and measures.** Points, lines, circles, distances, angles; figures whose parts move | 2 | Semicircle; Two triangles |
+| 2a | **Algebra by operations, as text.** Typed expressions, read and printed; where each is defined; cases; steps that are checked. Built (M20) | 1 | Quadratic; Two equations |
+| 2b | **A small trial** of operations with agents ([operations.md](operations.md#order)) | 2a | Its limits, once agreed |
+| 2c | **The first page,** with typeset notation, operations to pick, and curves | 2a | The same, and the first of Defined here |
+| 3 | **Finite things.** Sets and graphs, settled by going through every case; region and graph diagrams | 2c | Sets; Bridges |
+| 4 | **Calculus of one variable.** Slopes, areas, largest and smallest; results that are cited, then reused | 2c | Open box; Area |
+| 5a | **Geometry: figures and measures.** Points, lines, circles, distances, angles; figures whose parts move | 2c | Semicircle; Two triangles |
 | 5b | **Geometry: constructions.** Built step by step; a picked point must exist; one construction used in another | 5a | Constructions |
 | 6 | **Space.** Surfaces and solids | 4 | Saddle; the solid view of Open box |
-| 7 | **Every whole number.** Induction | 2 | Odd numbers; the second of Defined here |
+| 7 | **Every whole number.** Induction | 2a | Odd numbers; the second of Defined here |
 
 Geometry needs only algebra, so 5a and 5b can come before 3 or 4 if wanted.
+
+Theorems as operations (U12) are needed first by geometry. Proposed steps (U13) can come any time after 2a.
 
 Later, in no order: approximate answers with guaranteed bounds, complex numbers,
 vectors and matrices, structures such as groups, limits and series, differential

@@ -16,3 +16,8 @@ Read `docs/status.md` first, then `docs/charter.md` and `docs/model.md`.
 - The model, the examples and later the code change together.
 - The other Vivace projects are read, never changed. Copied code keeps a header
   that says where it came from.
+- `dune build` and `dune test` before each commit. After a change in output that
+  is meant, read the difference and then update `test/run.expected`.
+- What the checker relies on (`q`, `expr`, `poly`, `signs`, `problem`, `check` in
+  `lib/`) stays small. A change there needs the random tests run at length
+  (`test/soak.ml`), and `test/compare.py`.

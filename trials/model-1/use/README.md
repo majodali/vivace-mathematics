@@ -113,7 +113,10 @@ tool can raise it.
 
 ## What the core lacks
 
-From the notes of the four, and the marks. The mends are proposed, and none is made yet.
+*Mended since, for algebra (M20): levels are given by tools only, `false` is a statement, the tool
+settles what is owed where it can, and givens are fixed ([model.md](../../../docs/model.md)). The rest is open.*
+
+From the notes of the four, and the marks. The mends were proposed, and none was made in the trial.
 
 | Gap | Who met it | Proposed |
 |---|---|---|
