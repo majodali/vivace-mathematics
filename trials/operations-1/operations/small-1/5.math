@@ -1,0 +1,21 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 5
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where x^4 - (a + 1) x^2 + a = 0
+
+operations:
+  factor
+  set factors to 0
+  on 3: add x^2
+  on 3: swap sides
+  split on a >= 0
+  on 3: take square roots
+  on 1: add 1
+  on 2: subtract 1
+  on 1: add 1
+  on 2: subtract 1

@@ -1,0 +1,12 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 8
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where sqrt(4x^2 - 4a x + a^2) = a - 2x
+
+operations:
+  split on a - 2x >= 0

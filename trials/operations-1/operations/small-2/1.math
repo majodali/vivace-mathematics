@@ -1,0 +1,15 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 1
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where x/(x - a) + a/(x + a) = 1
+
+operations:
+  clear fractions
+  collect
+  split on a = 0
+  divide by 2a

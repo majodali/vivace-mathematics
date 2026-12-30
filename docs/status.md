@@ -13,15 +13,18 @@ equations. What it does, how it was tested and what it cannot do are in
 Also done:
 
 - The charter, the core model and twelve example files, in line with the maintainer's rulings (M1 to
-  M20, [decisions.md](decisions.md)).
+  M21, [decisions.md](decisions.md)).
 - The first trial ([plan.md §8](../trials/model-1/plan.md#8-after-part-a)). Agents can write in the core
   directly. It did not make them more right, and they wrote "proved" 67 times with nothing proved. So
   operations came next, and levels are now given only by the tool.
+- The trial of operations (M21, [result](../trials/operations-1/README.md#result)). All 32 answers were
+  right and proved by the tool. Large agents wrote less than when working freely, and small ones 3.6
+  times as much. Together that is 2.6 times, over the limit of twice. So the page comes next, and the
+  text form for agents gets no more work for now.
 
 ## Waiting for the maintainer
 
-- **The trial of operations with agents:** whether to run it, and its three limits
-  ([operations.md](operations.md#order), step 2).
+- **Whether to start on the page** ([operations.md](operations.md#order), step 3).
 - Anything to correct in what was chosen while building
   ([operations.md](operations.md#chosen-while-building-open-to-correction)) and in
   [model.md §11](model.md#11-chosen-since-the-review-open-to-correction).
@@ -30,9 +33,10 @@ Also done:
 
 ## Next
 
-1. The trial, once its limits are agreed.
-2. The page for people: the same engine, typeset, with operations to pick and curves beside it.
-3. Geometry, with theorems as operations (M20). Proposed steps can come any time.
+1. The page for people: the same engine, typeset, with operations to pick and curves beside it. The four
+   things left open in [the trial](../trials/operations-1/README.md#what-got-in-the-way) belong with it,
+   since people will meet them too.
+2. Geometry, with theorems as operations (M20). Proposed steps can come any time.
 
 ## Known gaps
 

@@ -136,3 +136,6 @@ Two goals to add later:
 
 Every claim handed in is proved by the tool; no more wrong answers than the free agents; at most
 twice as much written ([trials/operations-1](../trials/operations-1/README.md)).
+
+*Run the same day. The first two hold, and the third does not: 2.6 times as much. As agreed
+beforehand, the page goes ahead and the text form for agents stops there.*

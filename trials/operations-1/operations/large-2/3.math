@@ -1,0 +1,19 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 3
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where sqrt(2x + a) = x - 1
+
+operations:
+  square both sides
+  collect
+  complete the square
+  split on a >= -3
+  take square roots
+  on 1: solve
+  on 2: solve
+  split on a <= -2

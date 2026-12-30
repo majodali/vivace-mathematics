@@ -14,7 +14,7 @@ one core.
 | [docs/operations.md](docs/operations.md) | Finding a solution by operations on the model: what is built, how it is checked, what comes next |
 | [docs/decisions.md](docs/decisions.md) | The maintainer's rulings, M1 onward |
 | [examples/](examples/README.md) | Twelve problem files, with the answers expected |
-| [trials/](trials/model-1/plan.md) | The first trial: its plan, its [pilot](trials/model-1/pilot/README.md), and what came of [using the core](trials/model-1/use/README.md) and of [review](trials/model-1/review/README.md) |
+| [trials/](trials/model-1/plan.md) | The first trial: its plan, its [pilot](trials/model-1/pilot/README.md), and what came of [using the core](trials/model-1/use/README.md) and of [review](trials/model-1/review/README.md). The second, [of operations](trials/operations-1/README.md) |
 
 ## The prototype
 

@@ -1,0 +1,22 @@
+1: when a != 0: x = 0
+when a = 0: every real x where x != 0
+2: when a < -4: none
+when a = -4: x = 0
+when a > -4 and a != 0: x = sqrt(a + 4), x = -sqrt(a + 4)
+when a = 0: x = -2
+3: when a < -3: none
+when a = -3: x = 2
+when -3 < a and a <= -2: x = 2 + sqrt(a + 3), x = 2 - sqrt(a + 3)
+when a > -2: x = 2 + sqrt(a + 3)
+4: when a != 1: x = (a + 2 + sqrt(a^2 - 2a + 2))/2, x = (a + 2 - sqrt(a^2 - 2a + 2))/2
+when a = 1: x = 2
+5: when a < 0: x = 1, x = -1
+when a = 0: x = -1, x = 0, x = 1
+when a > 0 and a != 1: x = 1, x = -1, x = sqrt(a), x = -sqrt(a)
+when a = 1: x = 1, x = -1
+6: when -1 < a and a < 1: x = -1, x = 1, x = a
+when a <= -1: x = -1, x = 1
+when a >= 1: x = -1, x = 1
+7: when a >= 1: x = (a - 1)^2/4
+when a < 1: none
+8: every real x where x <= a/2

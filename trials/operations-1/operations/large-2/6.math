@@ -1,0 +1,19 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 6
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where (x - a) sqrt(1 - x^2) = 0
+
+operations:
+  set factors to 0
+  on 1: solve
+  on 2: square both sides
+  on 2: factor
+  on 2: set factors to 0
+  on 2: solve
+  on 3: solve
+  split on 1 - a^2 >= 0

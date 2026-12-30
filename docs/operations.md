@@ -115,7 +115,7 @@ and conditions on them. Sums, products, fractions, whole powers and square roots
 | `solve` | Where the unknown stands once, times a number |
 | `use a = 0` | Puts in a value that is known here |
 | `split on C` | Two cases: C, and not C |
-| `on 2: OPERATION` | On one of several joined by `or` |
+| `on 2: OPERATION` | On one of several joined by `or`. Without it, an operation is done on all that are not solved. A split or a try is for the whole case |
 | `try E`, `undo` | |
 
 The tool does four things unasked: it puts in a value when a case gives one, drops what cannot be,
@@ -186,18 +186,16 @@ have tests of their own:
 ## Order
 
 1. **Algebra in one unknown, as text.** Built.
-2. **A small trial, before the page.** Four agents on new problems of this kind, by operations, and
-   four freely, where this project's instructions are not loaded. Limits proposed, to be agreed
-   before it is run:
-   - every claim they hand in is proved by the tool;
-   - no wrong answers beyond those of the free agents;
-   - they write at most twice as much as the free agents. In the trial it was 4 to 9 times.
+2. **A small trial, before the page.** Run (M21): four agents on eight new problems by operations, and four
+   freely. Every claim was proved by the tool and no answer was wrong. They wrote 2.6 times as much as
+   the free agents, where at most twice was the limit
+   ([result](../trials/operations-1/README.md#result)).
 3. **The page for people:** the same engine, typeset, with parts to pick and operations offered
    for each, and the curve beside it.
 4. Then geometry.
 
-The page is an aim in itself (M19), so 1 is not wasted if agents gain little from it. If
-agents do gain little, only their text form stops there.
+The page is an aim in itself (M19). The text form for agents stays as it is and gets no more work for
+their sake, until proposed steps or harder problems give a reason to.
 
 ## Later (M20)
 

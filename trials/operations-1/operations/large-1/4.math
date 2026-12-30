@@ -1,0 +1,18 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 4
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where 1/(x - 1) + 1/(x - a) = 2
+
+operations:
+  clear fractions
+  collect
+  complete the square
+  take square roots
+  on 1: solve
+  on 2: solve
+  split on a = 1

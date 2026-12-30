@@ -1,0 +1,17 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 2
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where a/(x - 2) = x + 2
+
+operations:
+  clear fractions
+  collect
+  add a + 4
+  split on a >= -4
+  take square roots
+  split on a = 0

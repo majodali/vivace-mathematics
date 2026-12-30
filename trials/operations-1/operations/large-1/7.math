@@ -1,0 +1,19 @@
+# A work file of vivace-math. It is rewritten after each operation.
+
+problem: Problem 7
+type: equation
+
+given:
+  let a be a real number
+
+find: every real x where sqrt(x + a) - sqrt(x) = 1
+
+operations:
+  add sqrt(x)
+  square both sides
+  expand
+  subtract x + 1
+  divide by 2
+  swap sides
+  split on a >= 1
+  square both sides
