@@ -1,6 +1,7 @@
 # A graph. The answer is no, by an argument, and again by trying every walk.
 
 problem: The seven bridges of Königsberg
+type: claim
 
 given:
   let the lands be North, South, Island, East

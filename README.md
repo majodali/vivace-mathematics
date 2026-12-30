@@ -10,8 +10,9 @@ one core.
 |---|---|
 | [docs/status.md](docs/status.md) | Where the work stands and what is next. Read first |
 | [docs/charter.md](docs/charter.md) | Purpose, scope, use cases, order of work |
-| [docs/model.md](docs/model.md) | The core model, and the questions open on it |
+| [docs/model.md](docs/model.md) | The core model, and what in it is open to correction |
 | [docs/decisions.md](docs/decisions.md) | The maintainer's rulings, M1 onward |
-| [examples/](examples/README.md) | Nine problem files, with the answers expected |
+| [examples/](examples/README.md) | Twelve problem files, with the answers expected |
+| [trials/](trials/model-1/plan.md) | The first trial, proposed |
 
 There is no code yet.

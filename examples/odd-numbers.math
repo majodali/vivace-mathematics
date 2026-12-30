@@ -1,6 +1,7 @@
 # True for every number tried is not the same as true for every number.
 
 problem: The sum of the first odd numbers
+type: claim
 
 decide: for every integer n >= 1, the sum of 2k - 1 for k from 1 to n is n^2
 
@@ -30,6 +31,7 @@ views:
 
 
 problem: A formula for primes
+type: claim
 
 decide: for every integer n >= 0, n^2 + n + 41 is prime
 

@@ -1,12 +1,14 @@
 # A theorem about points. Axes are chosen in the working, not in the problem.
 
 problem: The angle in a semicircle
+type: claim
 
 given:
   let A, B, C be points of a plane
   suppose A != B
   let M be the midpoint of A and B
-  suppose the distance from M to C is the distance from M to A
+  let c be the circle with centre M through A
+  suppose C is on c
   suppose C != A and C != B
 
 decide: the angle ACB is a right angle
@@ -20,7 +22,7 @@ working:
     by: M is the midpoint of A and B
   let (p, q) be C
   so: p^2 + q^2 = r^2
-    by: the distance from M to C is the distance from M to A
+    by: C is on c
   the dot product of A - C and B - C
     = (-r - p)(r - p) + (-q)(-q)
     = p^2 + q^2 - r^2
@@ -35,12 +37,11 @@ support:
     attested by Z3
 
 views:
-  figure: A, B, C, M, the circle with centre M through A, the segments AB, AC, BC,
-    and the angle ACB
-    moves: A and B anywhere, C along the circle
+  figure: A, B, C, M, c, the segments AB, AC, BC, and the angle ACB
+    moves: A and B anywhere, C along c
 
 refused:
-  without: suppose the distance from M to C is the distance from M to A
+  without: suppose C is on c
     because: with M = (0, 0), B = (1, 0) and C = (0, 2) the angle is less than a
       right angle
   without: suppose C != A and C != B

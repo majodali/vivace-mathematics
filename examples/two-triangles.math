@@ -1,0 +1,43 @@
+# A length to work out. The figure most people draw shows one answer of two.
+
+problem: One angle and two sides
+type: value
+
+find: every real d for which there are points A, B, C with
+  A != B and A != C
+  the angle BAC is 30 degrees
+  the distance from A to B is 10
+  the distance from B to C is 6
+  the distance from A to C is d
+
+answer:
+  d = 5 sqrt(3) + sqrt(11)
+  d = 5 sqrt(3) - sqrt(11)
+
+working:
+  there are such points A, B, C
+  same: 6^2 = 10^2 + d^2 - 2*10*d*sqrt(3)/2, and d > 0
+    by: the cosine of 30 degrees is sqrt(3)/2
+    cites: the cosine rule
+  same: (d - 5 sqrt(3))^2 = 11, and d > 0
+    by: complete the square
+  same: d = 5 sqrt(3) + sqrt(11) or d = 5 sqrt(3) - sqrt(11)
+    by: take square roots. Both are above 0, since 75 > 11
+
+support:
+  right: proved, resting on a cited result
+  complete: proved, resting on a cited result
+
+views:
+  figure: A and B, both places for C, and the circle with centre B through them
+    marks: the angle, and the lengths 10 and 6
+    moves: the distance from B to C, from 4 to 12
+
+expect:
+  with the distance from B to C 5: exactly one d, 5 sqrt(3)
+  with the distance from B to C 4: none
+  with the distance from B to C 12: exactly one d, 5 sqrt(3) + sqrt(119)
+
+refused:
+  answer: d = 5 sqrt(3) + sqrt(11)
+    because: C can also be nearer to A, at d = 5 sqrt(3) - sqrt(11)

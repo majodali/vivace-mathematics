@@ -1,7 +1,8 @@
 # Decisions
 
 Rulings by the maintainer. Numbered M, to keep them apart from the D, L and V of
-the other projects. All of 2026-12-30.
+the other projects. M1 to M8 answer the first plan, and M9 to M16 the first draft. All of
+2026-12-30.
 
 ## M1. Problems first
 
@@ -19,8 +20,7 @@ algebra first ([charter §6](charter.md#6-order-of-work)).
 ## M3. Several kinds of "proved", clearly named
 
 "We support different kinds of 'proved' depending on need and approach. We need to
-define and name them clearly." Names are proposed in
-[model.md §7](model.md#7-how-far-a-claim-is-proved) and not yet ruled.
+define and name them clearly." The names: M11.
 
 ## M4. Engine
 
@@ -31,7 +31,7 @@ OCaml. SymPy proposes; Z3 and our own checker test.
 "We should define a core unambiguous logical representation (i.e. the 'model' or
 more precisely the 'metamodel') and written and displayed representations are views
 of that. The core model should be fully typed." Input may be simple text "and
-possibly LaTeX".
+possibly LaTeX". LaTeX is since left out (M16).
 
 This replaces the earlier recommendation, which began from the written notation.
 
@@ -50,3 +50,49 @@ rendering are required.
 
 The maintainer asks to be told of "any issues, contradictions or gaps", now "or at
 any time in the future".
+
+## M9. Simple types to start
+
+Types are simple, and ranges are conditions, as recommended. "More complex types may be
+added as use cases require."
+
+*Set aside for now:* types that carry conditions, such as "positive".
+
+## M10. Undefined, unless the problem defines it
+
+What `1/0` means is "problem dependent and is either undefined or defined per problem".
+
+*Chosen in writing it up, open to correction:* undefined is the default; and a problem may
+fill a gap and never change a value that exists
+([model.md §4](model.md#4-where-an-expression-is-defined)).
+
+## M11. Four levels
+
+Proved, attested, tested, proposed
+([model.md §7](model.md#7-how-far-a-claim-is-proved)).
+
+## M12. The trial is of the core model
+
+"Testing should focus on the core model and only move to renderings if we find agents
+struggle using the model directly."
+
+## M13. Defaults by type, which a problem may override
+
+An answer has to be worked out and not only true, and a view follows from the type of the
+thing shown, both as recommended. "The type of a problem or thing can have default criteria
+and views, which may be overridden in a specific problem statement." A problem or a solution
+can define several views.
+
+## M14. Geometry, solved and constructed
+
+"We should support geometry problems be solved and geometry constructions be viewed in
+diagrams." The first draft had one theorem of geometry and no construction.
+
+## M15. Set theory as a foundation comes later; vivace-logic is only borrowed from
+
+There is "no defined relationship" with vivace-logic. "Continue to borrow as needed. We may
+merge the two projects later."
+
+## M16. LaTeX is not read
+
+"No need for reading LaTeX."

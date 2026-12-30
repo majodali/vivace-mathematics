@@ -1,6 +1,7 @@
 # Two variables, a surface in space, and a plane that touches it.
 
 problem: A saddle and the plane that touches it
+type: value
 
 given:
   let f(x, y) = x^2 - y^2 for all real x, y

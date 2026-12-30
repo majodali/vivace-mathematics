@@ -1,6 +1,6 @@
 # Examples
 
-Nine files, chosen to pull the core model ([docs/model.md](../docs/model.md)) in
+Twelve files, chosen to pull the core model ([docs/model.md](../docs/model.md)) in
 different directions. The text is a **sketched** written view of the model, and
 nothing reads it yet.
 
@@ -11,24 +11,30 @@ nothing reads it yet.
 | [open-box.math](open-box.math) | Calculus, geometry | The best value; two workings of different strength; linked 2D and 3D views |
 | [area-between.math](area-between.math) | Calculus | An exact value; true against worked out; cited results |
 | [semicircle.math](semicircle.math) | Geometry | Points without coordinates; choosing axes; a figure that moves |
+| [two-triangles.math](two-triangles.math) | Geometry | A length to work out; a figure that shows every solution |
+| [constructions.math](constructions.math) | Geometry | Constructions step by step; a point that has to exist; one built with another |
 | [sets.math](sets.math) | Set theory | Going through every case; a case that breaks a claim |
 | [odd-numbers.math](odd-numbers.math) | Whole numbers | Induction; tested against proved |
 | [saddle.math](saddle.math) | Calculus, two variables | A surface and a plane in space |
 | [bridges.math](bridges.math) | Graphs | Types a problem declares; a graph diagram |
+| [defined-here.math](defined-here.math) | Algebra | What a problem defines for itself, where there would be no value |
 
-`bridges.math` was not in the eight first proposed. It was added because graph
-diagrams were asked for (M6) and no example had one.
+`bridges.math` was added to the eight first proposed because graph diagrams were asked
+for (M6). `two-triangles.math` and `constructions.math` came with geometry (M14), and
+`defined-here.math` with M10.
 
 ## The parts of a file
 
 | Part | Holds |
 |---|---|
-| `given:` | `let` gives a name its type or its value. `suppose` states what is taken to hold |
+| `type:` | The type of problem, which gives defaults for the next two (M13) |
+| `answer uses:` | What a worked-out answer may use, where it is not the default |
+| `views:` | Pictures, and what moves in them. Left out, the defaults are used, as in the first of `sets.math` |
+| `given:` | `let` gives a name its type or its value. `suppose` states what is taken to hold. `take` gives a value to what has none |
 | `find:` or `decide:` | The question. `every` asks for all of them; `the` also claims there is just one |
-| `answer:` | The solutions, case by case; or yes, or no |
+| `answer:` | The solutions, case by case; or yes, or no; or the parts of a construction, in order |
 | `working:` | Steps. Each says how it relates to the one before: `same`, `may add`, `may lose`, `so`, or `=` |
 | `support:` | How far each claim is proved. The tool would write this; here it is what we expect it to say |
-| `views:` | Pictures, and what moves in them |
 | `expect:` | Claims that must come out true |
 | `refused:` | Wrong answers and steps that must be refused, and why |
 

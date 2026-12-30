@@ -1,6 +1,7 @@
 # Settled by going through every case. One identity is true, the other is not.
 
 problem: Sharing out an intersection
+type: claim
 
 given:
   let A, B, C be sets of things of one type
@@ -18,11 +19,9 @@ working:
 support:
   proved, by every case
 
-views:
-  regions: A, B, C, twice, with one side shaded in each
-
 
 problem: Taking away twice
+type: claim
 
 given:
   let A, B, C be sets of things of one type

@@ -1,0 +1,87 @@
+# Two constructions, the second built with the first. A picked point has to exist.
+
+problem: The perpendicular bisector
+type: construction
+
+given:
+  let A, B be points of a plane
+  suppose A != B
+
+find: the set m of points X where the distance from X to A is the distance from X to B
+
+answer:
+  let c be the circle with centre A through B
+  let d be the circle with centre B through A
+  pick P where c and d meet
+  pick Q where c and d meet, with Q != P
+  let m be the line through P and Q
+
+working:
+  c and d meet at exactly two points
+    by: both have the distance from A to B as radius, and their centres are that far
+      apart, which is more than 0
+    cites: when two circles meet, by their radii and the distance between centres
+  so: P and Q are each as far from A as from B
+    by: both distances are that radius
+  the points as far from A as from B make a line
+    by: in axes, equal distances give an equation of a line, since A != B
+  so: that line is m
+    by: P and Q are on it, and one line goes through two different points
+
+support:
+  right: proved, resting on a cited result
+  complete: proved, resting on a cited result
+
+views:
+  figure: A, B, c, d, P, Q, m, one part at a time
+    moves: A and B anywhere
+
+refused:
+  the working without its first step
+    because: nothing shows that c and d meet, so P and Q may not exist
+  the answer without `with Q != P`
+    because: P and Q may be the same point, and then no one line goes through them
+
+
+problem: The circle through three points
+type: construction
+
+given:
+  let A, B, C be points of a plane
+  suppose A, B, C are not on one line
+
+find: the circle k that A, B and C are on
+
+answer uses: lines, circles, picking where they meet, the perpendicular bisector
+
+answer:
+  let m be the perpendicular bisector of A and B
+  let n be the perpendicular bisector of A and C
+  pick O where m and n meet
+  let k be the circle with centre O through A
+
+working:
+  A != B and A != C
+    by: otherwise the three would be on one line
+  m and n meet at exactly one point
+    by: m is at right angles to AB and n to AC, and these are not in one direction
+  so: O is as far from B and from C as it is from A
+    by: O is on m and on n
+  so: A, B and C are on k
+  the centre of any circle through the three is on m and on n
+  so: there is no other
+
+support:
+  right: proved, resting on the bisector
+  complete: proved, resting on the bisector
+
+views:
+  figure: A, B, C, m, n, O, k, one part at a time
+    moves: A, B and C anywhere
+
+expect:
+  when the angle BAC is a right angle: O is the midpoint of B and C
+
+refused:
+  without: suppose A, B, C are not on one line
+    because: with A = (0, 0), B = (1, 0) and C = (2, 0), m and n never meet

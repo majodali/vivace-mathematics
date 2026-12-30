@@ -4,21 +4,23 @@ Written 2026-12-30. Keep it current: a new session reads this first.
 
 ## Where things stand
 
-The charter, the core model and nine examples are drafted, and wait for the
-maintainer's review. There is no code. The rulings so far are M1 to M8
-([decisions.md](decisions.md)).
+The charter, the core model and twelve example files are written, and brought into line with
+the maintainer's review (M1 to M16, [decisions.md](decisions.md)). There is no code.
+
+Added in that review: geometry problems and constructions, values that a problem defines for
+itself, and types of problem that carry defaults.
 
 ## Waiting for the maintainer
 
-- The six questions of [model.md §11](model.md#11-questions-for-the-maintainer).
-- The use cases and increments of the [charter](charter.md), §3 and §6.
-- The sketched text of the [examples](../examples/README.md).
+- The design of the first trial, with its limits
+  ([trials/model-1/plan.md](../trials/model-1/plan.md)).
+- Anything to correct in [model.md §11](model.md#11-chosen-since-the-review-open-to-correction).
 
 ## Next
 
-1. Take in the review.
-2. Propose the design of the trial with agents ([charter §7](charter.md#7-the-trial)).
-3. After the trial, plan the algebra increment in detail.
+1. The pilot of the trial, then the trial, once its design is agreed.
+2. Its results, and what they lead to by the table agreed beforehand.
+3. The algebra increment, planned in detail.
 
 ## Notes
 

@@ -1,6 +1,7 @@
 # A step can add a solution that is false, or lose one that is true.
 
 problem: Working that adds a solution
+type: equation
 
 find: every real x where sqrt(x + 6) = x
 
@@ -38,6 +39,7 @@ refused:
 
 
 problem: Working that loses a solution
+type: equation
 
 find: every real x where x^2 = 3x
 

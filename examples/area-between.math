@@ -1,6 +1,7 @@
 # An exact value. True and worked out are two things.
 
 problem: The area between a line and a curve
+type: value
 
 given:
   let R be the set of real (x, y) with x^2 <= y <= x

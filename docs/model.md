@@ -1,10 +1,11 @@
 # The core model
 
-> Draft of 2026-12-30. Proposed, and not ruled except where an M number is given.
-> §11 lists the questions put to the maintainer.
+> Draft of 2026-12-30. An M number marks what the maintainer has ruled
+> ([decisions.md](decisions.md)). §11 lists what was chosen since and is open to
+> correction.
 
-The model is the meaning of a problem (M5). Text, LaTeX, typeset notation and
-pictures are views of it. The types below are OCaml, and compile.
+The model is the meaning of a problem (M5). Written text, typeset notation and pictures
+are views of it. The types below are OCaml, and compile.
 
 ## 1. The parts
 
@@ -36,14 +37,16 @@ type ty =
   | Function of ty * ty
 ```
 
-- **Types are few and simple, so that checking them always ends.** "Positive",
+- **Types are few and simple, so that checking them always ends (M9).** "Positive",
   "less than 6" and "not 0" are statements about a value, not types. The tool can
-  always say whether a text is well typed. It cannot always say whether a value is
-  above 0 (Q1).
+  always say whether a problem is well typed. It cannot always say whether a value is
+  above 0. Richer types come when a use case requires them.
 - **An integer is not a real.** `real(2)` turns one into the other. The reader puts
   it in, since only one reading is possible, and the written view leaves it out.
 - **A point has no coordinates.** So nothing said of points can depend on the axes,
   and "choose axes so that ..." is always allowed as a step.
+- **A line or a circle is a set of points.** So "C is on the circle" is membership, and
+  where two of them meet is an intersection.
 - Complex numbers, vectors, matrices and structures such as groups come when an
   example needs them.
 
@@ -59,6 +62,7 @@ type expr =
   | Map of binder * expr           (* the only binder: x, where ..., gives ... *)
   | Tuple_of of expr list
   | Part of int * expr             (* one part of a tuple *)
+  | By_case of (statement * expr) list   (* cases that do not overlap *)
 
 and binder = { hint : string; over : ty; where : statement }
 and statement = expr               (* an expression of type Truth *)
@@ -87,7 +91,7 @@ The same statement, as the core holds it and in two views:
 ```
 equal                                     a x^2 + 2x + 1 = 0        (text)
   add                      : Real
-    add                    : Real         a x^{2} + 2x + 1 = 0      (LaTeX)
+    add                    : Real         a x² + 2x + 1 = 0         (typeset)
       multiply             : Real
         a                  : Real
         power              : Real
@@ -102,8 +106,8 @@ equal                                     a x^2 + 2x + 1 = 0        (text)
 
 ## 4. Where an expression is defined
 
-Dividing by 0, or the square root of a number below 0, has no value. The rule
-proposed (Q2):
+Dividing by 0, or the square root of a number below 0, has no value unless the problem
+gives it one (M10).
 
 1. Each operation says what it needs. From that the tool works out what every
    expression **owes**: `sqrt(1 - a)/a` owes `1 - a >= 0` and `a != 0`.
@@ -112,6 +116,13 @@ proposed (Q2):
 3. In the condition of a `find`, what is owed is added to the condition, and the tool
    says so. `sqrt(x + 6) = x` gains `x + 6 >= 0`.
 4. Elsewhere, anything owed and not shown is reported.
+
+A problem may define what is otherwise undefined, in two ways
+([defined-here.math](../examples/defined-here.math)):
+
+- **For one function,** by a case: `g(1) = 2`, where the rest of g divides by x - 1.
+- **For an operation,** by `take 0^0 = 1`. It holds in that problem only. It may fill a
+  gap and never change a value that exists, so every rule that was right stays right.
 
 So every statement is true or false. "Not known" is said of our knowledge, never of
 the statement.
@@ -126,6 +137,7 @@ type given =
   | Let_be of string * ty          (* let a be a real number *)
   | Let of string * expr           (* let V(x) = ... *)
   | Suppose of statement
+  | Take of { operation : string; at : expr list; value : expr }   (* take 0^0 = 1 *)
 
 type question =
   | Find of { unknowns : (string * ty) list; where : statement; wanted : wanted }
@@ -133,26 +145,80 @@ type question =
 
 and wanted = Every | The | One     (* The also claims there is exactly one *)
 
-type solution = (string * expr) list
+type solution = part list
+
+and part =
+  | Is of string * expr            (* x = 2; or something made on the way *)
+  | Pick of { name : string; from : expr; where : statement }
+      (* any one member of a set. It owes that there is one *)
 
 type answer =
   | Solutions of (statement * solution list) list   (* case by case *)
   | Yes
   | No of solution option          (* with a case that breaks it, if it has one *)
   | Not_known of string list       (* what would settle it *)
-
-type problem = { title : string; given : given list; question : question }
 ```
 
 - **Two questions are enough.** "Where is V(x) largest" is: find every x for which no
   other y has a larger V(y). "Work out E" is: find the value equal to E. "Prove" is
-  `decide`, expecting yes.
+  `decide`, expecting yes. "Construct" is `find`, with an answer made in steps.
 - **An answer must be worked out,** not only true. "The integral of x - x^2 from 0 to
-  1" equals the area asked for and answers nothing. Proposed: an answer uses only
-  what is given, numbers, and the arithmetic of the problem's vocabulary, with no
-  sum, integral or "the x where" (Q4).
+  1" equals the area asked for and answers nothing. What a worked-out answer may use
+  depends on the type of the problem, below.
 - **The givens must be possible.** If nothing can meet them, every claim follows. The
   tool looks for one instance and reports when it has none.
+
+### Types of problem, and their defaults (M13)
+
+A type of problem carries a default for what a worked-out answer may use, and for what
+is shown. A problem may override either.
+
+```ocaml
+type view = {
+  kind : kind_of_view;
+  shows : expr list;
+  marks : expr list;
+  moves : (string * statement) list;   (* what may move, and within what *)
+}
+
+and kind_of_view = Notation | Plane | Space | Figure | Regions | Graph | Cells
+
+type problem_type = {
+  called : string;
+  answer_uses : string list;       (* the operations allowed in an answer *)
+  shown_as : kind_of_view list;    (* beside notation, which is always shown *)
+}
+
+type problem = {
+  title : string;
+  of_type : problem_type;
+  given : given list;
+  question : question;
+  answer_uses : string list option;   (* None: as the type of problem says *)
+  views : view list option;           (* None: as the types say *)
+}
+```
+
+| Type of problem | A worked-out answer uses | Shown as |
+|---|---|---|
+| Equation | Numbers, what is given, arithmetic, square roots | Plane |
+| Value | The same, and pi | By the type of what is measured |
+| Best value | As for a value | Plane |
+| Construction | What is given, lines, circles, and picking where they meet | Figure, built step by step |
+| Claim | Yes or no, with a case that breaks it | By the types of the things in it |
+
+### Constructions
+
+A construction is an answer whose parts are made in order, each from what is given and
+from earlier parts, by the tools allowed: by default a straightedge (a line through two
+points) and compasses (a circle with a centre, through a point).
+
+- **Picking a point owes that there is one.** Two circles may not meet. Euclid's first
+  construction leaves this out, and the model asks for it.
+- **Any pick must do.** Two circles usually meet twice. The answer is right only if it
+  is right for whichever is picked, or if `where` says which.
+- A construction proved right can be a tool in the next one, as the bisector is in
+  [constructions.math](../examples/constructions.math).
 
 ## 6. Working
 
@@ -181,8 +247,7 @@ which it is. After `may add`, each solution is tried in the first line. After
 
 ## 7. How far a claim is proved
 
-There are four levels, and three words for what a claim is about (M3; the names are
-Q3).
+There are four levels, and three words for what a claim is about (M3, M11).
 
 ```ocaml
 type support =
@@ -238,7 +303,7 @@ rules a step may use.
 | Numbers | add, multiply, divide, whole-number power, square root, compare, prime |
 | Sets | member, union, intersect, minus, size, the set of things where |
 | Calculus | slope of a function, integral, area of a region, a plane that touches a graph |
-| Geometry | distance, midpoint, right angle |
+| Geometry | distance, angle, midpoint, line, circle |
 | Lists | length, one item. A walk in a graph is two lists |
 
 A result proved in one problem can later be cited by another. That is how harder
@@ -246,9 +311,9 @@ problems are to build on simpler ones (U8).
 
 ## 9. Views
 
-**The type of a thing decides how it is shown.** One problem may need several views,
-as Open box does, so this is a little finer than one view for each type of problem
-(M6, Q6).
+**The type of a thing gives its default view (M13).** A problem that states its own
+`views:` gets those in place of the defaults, as many as it needs, and so may one
+working. Notation is always shown.
 
 | Thing | Default view |
 |---|---|
@@ -257,7 +322,7 @@ as Open box does, so this is a little finer than one view for each type of probl
 | Set of pairs of reals | Region in the plane |
 | Function from pairs of reals to real | Surface in space |
 | Set of triples of reals | Solid in space |
-| Points, and what is said of them | Figure |
+| Points, lines, circles, and what is said of them | Figure |
 | Named sets of one type | Region diagram |
 | Things joined in pairs | Graph diagram |
 | A sum of whole numbers | Cells, where the author says how they lie |
@@ -267,6 +332,21 @@ as Open box does, so this is a little finer than one view for each type of probl
   where the function is not defined.
 - What moves is a given or an unknown, kept within its conditions. Views that share it
   move together.
+
+### Figures
+
+- **What is given and what is made look different,** and a construction can be stepped
+  through, one part at a time.
+- **What moves follows from the model.** A point that is only given moves anywhere. One
+  given to be on a line or circle moves along it. Everything made follows. When a pick no
+  longer exists, the figure says so.
+- **What is known is marked:** equal lengths, right angles, and lengths that are given.
+  What only looks so in the drawing is not marked.
+- **Every solution is shown,** as both triangles are in
+  [two-triangles.math](../examples/two-triangles.math).
+- A figure that is described and not constructed, such as "a triangle with area 5", has to
+  be found by a solver before it can be drawn. At first it is drawn once and does not
+  move.
 
 ## 10. Reading text
 
@@ -281,54 +361,62 @@ Proposed, for the plain written view:
 | `1/2x`, `a/b/c`, `2^3^2`, `sin x cos y`, `x^(1/3)` | Refused, with the ways it could be written |
 | A name that is not declared | Refused |
 
-What is declared settles much of what looks ambiguous. LaTeX says how a formula looks
-and not what it means, so it can be read only beside declared names, by these same
-rules, and refused where two readings remain.
+What is declared settles much of what looks ambiguous. LaTeX is not read (M16).
 
-## 11. Questions for the maintainer
+### The core, written directly
 
-**Q1. How much do types say?** *Recommended:* what is above. Types are simple and
-ranges are statements. The other way puts "positive" or "not 0" into the type. It
-catches more as type errors, but then checking a type can need a proof, and may not
-end.
+For use with no written view between, as in the trial (M12), the core has a plain form
+with one reading by construction: every operation stands first in its brackets.
 
-**Q2. What does an undefined expression mean?** *Recommended:* the rule of §4. Others:
-give `1/0` a value by convention, as some proof assistants do, which is simple and
-surprises readers; or let a statement be neither true nor false, which spreads into
-every rule of logic.
+```
+(problem "A quadratic with a parameter"
+  (given (let-be a Real))
+  (find (every (x Real))
+    (equal (add (add (multiply a (power x 2)) (multiply (real 2) x)) (real 1)) (real 0)))
+  (answer
+    (when (equal a (real 0))
+      (x (divide (real -1) (real 2))))
+    (when (and (at-most a (real 1)) (not (equal a (real 0))))
+      (x (divide (add (real -1) (sqrt (subtract (real 1) a))) a))
+      (x (divide (subtract (real -1) (sqrt (subtract (real 1) a))) a)))
+    (when (less (real 1) a) none)))
+```
 
-**Q3. Are the names right?** *Recommended:* proved, attested, tested, proposed; and
-right, complete, covering. "Attested" is the least familiar. "Vouched for" and
-"solver-checked" were considered. The second is easily taken to mean that it was
-checked.
+## 11. Chosen since the review, open to correction
 
-**Q4. When is an answer worked out?** *Recommended:* the rule in §5, which a problem
-may loosen or tighten. "Factor this" and "simplify this" ask about the form of an
-expression and not its value. The core cannot ask that yet, and no example needs it.
+1. `take` may fill a gap and never change a value that exists (§4).
+2. A line or a circle is a set of points, not a type of its own (§2).
+3. A construction is an answer to `find`, not a third kind of question (§5).
+4. A pick must do whichever point is picked (§5).
+5. The types of problem and their defaults, in the table of §5.
+6. A problem's own views replace the defaults and are not added to them (§9).
+7. The plain form of the core (§10), for the trial.
 
-**Q5. What should the trial test?** The written form is now one view of several (M5), so
-testing a notation would test the wrong thing. *Recommended:* test the model. Does
-having to state cases, how each step relates to the last, and what is owed catch
-mistakes?
-
-**Q6. Is the view chosen by the type of the thing shown?** *Recommended:* yes, as in §9.
+Not in the model: "factor this" and "simplify this" ask about the form of an expression
+and not its value. The core cannot ask that yet, and no example needs it.
 
 ## 12. Consequences to know about
 
 - **Set theory is typed.** A set has members of one type, so `A in A` cannot be said.
   That suits sets as most of mathematics uses them. Set theory as a foundation, where
-  everything is a set, would come later as a structure with its own axioms.
+  everything is a set, comes later as a structure with its own axioms (M15).
 - **This goes beyond vivace-logic.** Its logic is first-order, over whole numbers.
-  Calculus needs functions and sets as values. Its ideas are taken over: verdicts,
-  derivations, a separate checker, strategy apart. Its code cannot carry this as it
-  stands.
+  Calculus needs functions and sets as values. Ideas are borrowed as needed: verdicts,
+  derivations, a separate checker, strategy apart. The two have no defined relationship,
+  and may be merged later (M15). That would be easier if both kept to the same words for
+  the same things.
 - **There will be claims nobody can settle.** Whether two real expressions are equal is
   undecidable in general. The tool says "not known", and what it tried.
 
 ## 13. Tried so far
 
-The statements at the heart of all nine examples were written in the types of §2 and
-§3, in a throwaway program of about 220 lines that checks types and lists what is
-owed. All could be stated. It also refused, as it should, a real set equal to an
-integer, the coordinate of a point, and a set in itself. The types for answers,
-working and claims have only been compiled.
+In a throwaway program of about 250 lines, which checks types and lists what is owed:
+
+- The statements at the heart of the first nine examples were written in the types of
+  §2 and §3. All could be stated. It refused, as it should, a real set equal to an
+  integer, the coordinate of a point, and a set in itself.
+- Three problems were written whole in the plain form of §10 and read back: the
+  quadratic, the bisector and the two triangles.
+
+Not tried: `By_case`, `Take`, problem types, views, working and claims. Their types have
+only been compiled.

@@ -1,6 +1,7 @@
 # Cases on a parameter. The usual formula is wrong for one value of a.
 
 problem: A quadratic with a parameter
+type: equation
 
 given:
   let a be a real number

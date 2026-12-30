@@ -1,8 +1,7 @@
 # Charter
 
-> Draft of 2026-12-30. Goals and scope follow the maintainer's rulings
-> ([decisions.md](decisions.md)). The use cases in §3 and the increments in §6 are
-> proposed.
+> Draft of 2026-12-30. Goals, scope and the order of work follow the maintainer's rulings
+> ([decisions.md](decisions.md)). The wording of the use cases in §3 is proposed.
 
 ## 1. Purpose
 
@@ -23,11 +22,13 @@ better.
 ## 2. Scope
 
 **In:** algebra, calculus, geometry, set theory, and other branches as cases call
-for them; exact and approximate answers; working that is checked step by step;
-two- and three-dimensional pictures, and pictures whose parts move.
+for them; geometry both ways, as problems to solve and as constructions to build and
+see (M14); exact and approximate answers; working that is checked step by step; two-
+and three-dimensional pictures, diagrams, and pictures whose parts move.
 
-**Out, for now:** a full proof assistant; mathematics with no problem behind it;
-teaching plans and marking; performance; custom presentation, which belongs to
+**Out, for now:** a full proof assistant; reading LaTeX (M16); mathematics with no
+problem behind it; teaching plans and marking; performance; custom presentation, which
+belongs to
 [vivace-visualization](https://github.com/majodali/vivace-visualization).
 
 ## 3. Use cases
@@ -35,20 +36,22 @@ teaching plans and marking; performance; custom presentation, which belongs to
 | # | Someone wants to | Examples |
 |---|---|---|
 | U1 | State a problem so that it has one meaning, and be told what is missing | All |
-| U2 | Find every solution, with the cases it depends on | Quadratic; Two equations; Saddle |
-| U3 | Work out an exact value, or the best one | Open box; Area |
+| U2 | Find every solution, with the cases it depends on | Quadratic; Two equations; Two triangles |
+| U3 | Work out an exact value, or the best one | Open box; Area; Two triangles; Saddle |
 | U4 | Decide whether a claim is true, with a case that breaks it if not | Sets; Odd numbers; Bridges |
 | U5 | Check working by a person, an agent or a tool, and be told the first step that is wrong | Quadratic; Two equations; Open box |
 | U6 | Know how far each part of an answer is proved, and what it rests on | All |
 | U7 | See a problem, and move its parts | Open box; Semicircle; Saddle |
-| U8 | Use a result that was proved before | From increment 4 |
+| U8 | Use a result or a construction that was proved before | Constructions; then from increment 4 |
+| U9 | Construct a figure with given tools, see it built step by step, and know that it always works | Constructions |
+| U10 | Say what a problem takes `1/0` or `0^0` to be, where that matters | Defined here |
 
 ## 4. Principles
 
-1. **The model is the meaning.** Written text, LaTeX and typeset notation are views
+1. **The model is the meaning.** Written text, typeset notation and pictures are views
    of it. Text with two readings is refused, never guessed at.
 2. **Fully typed.** Every expression has one type, and the tool can always work it
-   out.
+   out. Types start simple (M9).
 3. **No solver is trusted.** Whatever a solver, a person or an agent proposes is
    checked, and the report says how.
 4. **Every answer says what it rests on.** Nothing the tool added or assumed is
@@ -58,6 +61,8 @@ teaching plans and marking; performance; custom presentation, which belongs to
 6. **A picture proves nothing.** It is drawn from the model and shows no more than
    the model says.
 7. **A failure is written for the person who wrote the problem,** in its own terms.
+8. **Types give defaults, and a problem may override them (M13):** what a worked-out
+   answer may use, and how things are shown.
 
 ## 5. Tools
 
@@ -80,26 +85,25 @@ included, and a short review. Only the next one is planned in detail.
 | # | Increment | Builds on | Shown by |
 |---|---|---|---|
 | 0 | Charter, core model, examples | | The maintainer's review |
-| 1 | A trial with agents, before any code | 0 | §7 |
-| 2 | **Algebra.** Typed expressions, read and printed; where each is defined; cases; steps; the first page with notation and curves | 1 | Quadratic; Two equations |
+| 1 | A trial with agents, before the prototype | 0 | §7 |
+| 2 | **Algebra.** Typed expressions, read and printed; where each is defined; cases; steps; the first page with notation and curves | 1 | Quadratic; Two equations; the first of Defined here |
 | 3 | **Finite things.** Sets and graphs, settled by going through every case; region and graph diagrams | 2 | Sets; Bridges |
 | 4 | **Calculus of one variable.** Slopes, areas, largest and smallest; results that are cited, then reused | 2 | Open box; Area |
-| 5 | **Figures.** Points, distances, right angles; parts that move | 2 | Semicircle |
+| 5a | **Geometry: figures and measures.** Points, lines, circles, distances, angles; figures whose parts move | 2 | Semicircle; Two triangles |
+| 5b | **Geometry: constructions.** Built step by step; a picked point must exist; one construction used in another | 5a | Constructions |
 | 6 | **Space.** Surfaces and solids | 4 | Saddle; the solid view of Open box |
-| 7 | **Every whole number.** Induction | 2 | Odd numbers |
+| 7 | **Every whole number.** Induction | 2 | Odd numbers; the second of Defined here |
+
+Geometry needs only algebra, so 5a and 5b can come before 3 or 4 if wanted.
 
 Later, in no order: approximate answers with guaranteed bounds, complex numbers,
 vectors and matrices, structures such as groups, limits and series, differential
-equations, probability, units, reading LaTeX, export to a proof assistant, and use
-by another Vivace project.
+equations, probability, units, solid geometry, export to a proof assistant, and use by
+another Vivace project.
 
 ## 7. The trial
 
-It asks whether the model earns its place before anything is built on it. Agents
-get problems with traps, such as a lost case, a false solution, or a division by
-something that may be 0, and work in one of three ways: freely, with SymPy, or by
-filling in the model's parts.
-
-Measured: wrong answers, traps missed, wrong steps not noticed, and whether a
-second reader can find a planted mistake. What each result would lead to is written
-down before it is run. The design is the next thing to propose.
+It asks whether the model earns its place before anything is built on it. Agents work
+in the core model directly, with no written view between. Views are tried only if they
+struggle with it (M12). The design is proposed in
+[trials/model-1/plan.md](../trials/model-1/plan.md).

@@ -1,6 +1,7 @@
 # The best value, found by calculus and confirmed without it. Two linked pictures.
 
 problem: The largest open box
+type: best value
 about: Equal squares are cut from the corners of a sheet 12 by 12, and the sides
   are folded up. The square has side x, so the box has height x.
 
