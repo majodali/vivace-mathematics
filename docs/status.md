@@ -5,20 +5,25 @@ Written 2026-12-30. Keep it current: a new session reads this first.
 ## Where things stand
 
 The charter, the core model and twelve example files are written, and brought into line with
-the maintainer's review (M1 to M16, [decisions.md](decisions.md)). There is no code.
+the maintainer's review (M1 to M16, [decisions.md](decisions.md)). The prototype has no code.
+
+The pilot of the first trial has run. Four agents solved sixteen problems freely, fourteen with
+traps, and got every one right ([pilot](../trials/model-1/pilot/README.md)). So the solving
+half of the trial can show nothing, and has to change. A throwaway checker for the core's
+plain form is written, for the trial only (M17).
 
 Added in that review: geometry problems and constructions, values that a problem defines for
 itself, and types of problem that carry defaults.
 
 ## Waiting for the maintainer
 
-- The design of the first trial, with its limits
-  ([trials/model-1/plan.md](../trials/model-1/plan.md)).
+- What the trial does next: three choices, with a recommendation, in
+  [plan.md §7](../trials/model-1/plan.md#7-after-the-pilot-proposed).
 - Anything to correct in [model.md §11](model.md#11-chosen-since-the-review-open-to-correction).
 
 ## Next
 
-1. The pilot of the trial, then the trial, once its design is agreed.
+1. The trial, as ruled after the pilot.
 2. Its results, and what they lead to by the table agreed beforehand.
 3. The algebra increment, planned in detail.
 

@@ -1,7 +1,8 @@
 # Trial 1: working in the core model
 
-> Proposed 2026-12-30. Nothing has been run. The limits in §5 are to be agreed before
-> it is, and not changed after.
+> Proposed 2026-12-30. The pilot has been run ([pilot](pilot/README.md)), and every answer
+> was right. So the solving task in §3 cannot go on as written. §7 proposes what to do
+> instead. The rest is as it was before the pilot.
 
 ## 1. What it asks
 
@@ -24,8 +25,9 @@ think, and a tool may catch what the agent missed. Only a comparison tells them 
 
 **It needs a small program before the prototype.** The order of work puts the trial before
 any code (M2), and an agent cannot use the core directly with nothing to read it (M12).
-Proposed: a throwaway one, of about 300 lines, kept here as trial material. A sketch of it
-has read three problems.
+It is written, and is trial material only (M17): [checker](checker/check.ml), about 460 lines.
+Its cases, sound and faulty, are run by `checker/run-cases.sh`. The form it reads is in
+[reference.md](reference.md).
 
 ## 3. Tasks
 
@@ -81,3 +83,32 @@ typed, or more than one statement in five that does not mean what the problem sa
 - We choose the problems and the traps, and they suit the model.
 - The subjects may see this project's instructions, which speak of cases and of what is owed.
 - It covers short problems, and no pictures.
+
+## 7. After the pilot: proposed
+
+**Two flaws in this plan** came out with it.
+
+- Choosing problems because Free fails at them favours the other two ways. Problems that are
+  easy to do freely and hard in the core would be dropped, and nobody would see them.
+- The second question, whether agents can use the core, does not need hard problems. It is
+  better asked with easy ones: when the subject can solve the problem anyway, whatever
+  goes wrong comes from the core.
+
+| Choice | Cost | For and against |
+|---|---|---|
+| **A. Ask about use first, then review** (recommended) | About 6 agents, 0.5 to 0.7 million tokens | Four agents write the pilot's problems in the core, two with the checker and two without. Two more look freely for planted mistakes in longer workings, as a pilot for review. It answers M12's question now, and gives up on showing that the model helps solve short problems |
+| **B. Write harder problems** until eight are missed | 4 agents, about 0.3 million tokens, for each round, and nobody knows how many rounds | Keeps the trial as planned, with the first flaw above |
+| **C. No more trials.** Begin algebra | None now | Quickest. The core would be built before anyone but its author has written in it |
+
+For A, struggle keeps its meaning from §5. What follows:
+
+| Result of A | Then |
+|---|---|
+| No struggle, with or without the checker | Build algebra on the core as it is |
+| No struggle with the checker, struggle without | The same, with the checker built first |
+| Struggle both ways | Mend what they trip on. If it is the form and not the model, try a written view (M12) |
+| Free review finds every planted mistake | The model's worth is not in catching mistakes in short work either. Rethink what it is for, before building |
+| Free review misses some | Run the review comparison as in §3 |
+
+Before any comparison with Free, subjects should run where this project's instructions are not
+loaded.

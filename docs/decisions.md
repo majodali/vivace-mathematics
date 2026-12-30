@@ -1,8 +1,8 @@
 # Decisions
 
 Rulings by the maintainer. Numbered M, to keep them apart from the D, L and V of
-the other projects. M1 to M8 answer the first plan, and M9 to M16 the first draft. All of
-2026-12-30.
+the other projects. M1 to M8 answer the first plan, M9 to M16 the first draft, and
+M17 the plan of the first trial. All of 2026-12-30.
 
 ## M1. Problems first
 
@@ -96,3 +96,11 @@ merge the two projects later."
 ## M16. LaTeX is not read
 
 "No need for reading LaTeX."
+
+## M17. A throwaway checker, and a pilot first
+
+The trial may have a small checker written for it, before any code of the prototype. It is
+trial material, and the prototype does not start from it. A pilot of four agents comes first.
+
+*This bends M2,* which put the trial before any code: agents cannot use the core directly
+with nothing to read it.
