@@ -103,6 +103,7 @@ let relation facts before after =
   let follows from sides goal =
     Poly.is_zero goal
     || List.exists Poly.is_const sides
+    || List.exists (fun r -> never (Signs.is_0 r)) sides
     || List.exists (fun r -> never (Signs.is_0 r @ [ Signs.is_not_0 goal ])) sides
     || never (Signs.is_0 from @ [ Signs.is_not_0 goal ]) in
   match follows n (List.map fst ratios) p, follows p (List.map snd ratios) n with

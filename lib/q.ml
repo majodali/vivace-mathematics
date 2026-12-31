@@ -12,53 +12,67 @@ let within budget f =
   left := given;
   Fun.protect ~finally:(fun () -> left := before - (given - !left)) f
 
-type t = { n : int; d : int }                 (* d > 0, in lowest terms *)
+(* Whole numbers are held as floats below 2^53, which hold every one of them exactly.
+   It is the same in a browser, where a whole number of OCaml has only 32 bits. Where
+   the true sum or product is 2^53 or more, so is the rounded one, and it is refused.
+   Below that nothing is rounded. *)
+type t = { n : float; d : float }             (* d > 0, in lowest terms *)
 
-let safe c = if c = min_int then raise Too_large else c
-let add_int a b =
-  let c = a + b in
-  if a >= 0 = (b >= 0) && c >= 0 <> (a >= 0) then raise Too_large else safe c
-let mul_int a b =
-  if a = 0 || b = 0 then 0
-  else if abs a > max_int / abs b then raise Too_large
-  else safe (a * b)
-let rec gcd a b = if b = 0 then abs a else gcd b (a mod b)
+let limit = 9007199254740992.
+let safe c = if Float.abs c < limit then c else raise Too_large
+let add_whole a b = safe (a +. b)
+let mul_whole a b = safe (a *. b)
+let rec gcd a b = if b = 0. then Float.abs a else gcd b (Float.rem a b)
 
-let make n d =
-  if d = 0 then invalid_arg "Q.make";
+let over n d =
+  if d = 0. then invalid_arg "Q.over";
   let g = gcd n d in
-  let g = if d < 0 then -g else g in
-  { n = n / g; d = d / g }
-let int n = { n; d = 1 }
+  let g = if d < 0. then -.g else g in
+  { n = n /. g +. 0.; d = d /. g }            (* + 0 so that there is no -0 *)
+let int n = { n = safe (float_of_int n); d = 1. }
+let make n d = over (int n).n (int d).n
 let zero = int 0
 let one = int 1
 let add a b =
-  if a.d = 1 && b.d = 1 then int (add_int a.n b.n)
-  else make (add_int (mul_int a.n b.d) (mul_int b.n a.d)) (mul_int a.d b.d)
-let neg a = { a with n = -a.n }
+  if a.d = 1. && b.d = 1. then { n = add_whole a.n b.n; d = 1. }
+  else over (add_whole (mul_whole a.n b.d) (mul_whole b.n a.d)) (mul_whole a.d b.d)
+let neg a = { a with n = 0. -. a.n }
 let sub a b = add a (neg b)
 let mul a b =
-  if a.d = 1 && b.d = 1 then int (mul_int a.n b.n) else
+  if a.d = 1. && b.d = 1. then { n = mul_whole a.n b.n +. 0.; d = 1. } else
   let g = gcd a.n b.d and h = gcd b.n a.d in
-  let g = max g 1 and h = max h 1 in
-  make (mul_int (a.n / g) (b.n / h)) (mul_int (a.d / h) (b.d / g))
-let inv a = make a.d a.n
+  over (mul_whole (a.n /. g) (b.n /. h)) (mul_whole (a.d /. h) (b.d /. g))
+let inv a = over a.d a.n
 let div a b = mul a (inv b)
-let sign a = compare a.n 0
-let is_zero a = a.n = 0
+let sign a = Float.compare a.n 0.
+let abs a = { a with n = Float.abs a.n }
+let is_zero a = a.n = 0.
+let is_whole a = a.d = 1.
 let compare a b = sign (sub a b)
-let to_float a = float_of_int a.n /. float_of_int a.d
+let to_float a = a.n /. a.d
 
-(* n = r^2 m, with m holding no square. Only for n >= 0. *)
-let square_part n =
+(* The numbers written in a statement are below 2^31. *)
+let most = 2147483647
+let to_int n = if Float.abs n <= float_of_int most then int_of_float n else raise Too_large
+let top a = to_int a.n
+let bottom a = to_int a.d
+
+(* The largest fraction that goes a whole number of times into both. *)
+let common a b = over (gcd a.n b.n) (mul_whole a.d b.d /. gcd a.d b.d)
+(* The smallest whole number that clears the fractions of all. *)
+let clears l = { n = List.fold_left (fun m q -> mul_whole m q.d /. gcd m q.d) 1. l; d = 1. }
+
+(* sqrt a = r sqrt m, with m whole and holding no square. Only for a >= 0. *)
+let square_part a =
   let rec go r m p =
-    if p > 100_000 then raise Too_large
-    else if p * p > m then (r, m)
-    else if m mod (p * p) = 0 then go (r * p) (m / (p * p)) p
-    else go r m (p + 1) in
-  if n = 0 then (0, 1) else go 1 n 2
-let primes n =
+    if p > 100_000. then raise Too_large
+    else if p *. p > m then (r, m)
+    else if Float.rem m (p *. p) = 0. then go (r *. p) (m /. (p *. p)) p
+    else go r m (p +. 1.) in
+  if a.n = 0. then (zero, one)
+  else let r, m = go 1. (mul_whole a.n a.d) 2. in (over r a.d, { n = m; d = 1. })
+let primes a =
   let rec go n p =
-    if n = 1 then [] else if p > 1_000_000 then raise Too_large
-    else if p * p > n then [ n ] else if n mod p = 0 then p :: go (n / p) p else go n (p + 1) in
-  go n 2
+    if n = 1. then [] else if p > 1_000_000. then raise Too_large
+    else if p *. p > n then [ to_int n ] else if Float.rem n p = 0. then to_int p :: go (n /. p) p else go n (p +. 1.) in
+  go a.n 2.

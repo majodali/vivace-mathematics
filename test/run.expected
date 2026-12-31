@@ -408,6 +408,132 @@ answer:
     none
 right, complete, covering: proved
 
+=== A known value is put in, and what changes nothing is left out
+
+a/(x - 2) = x + 2
+let a be a real number
+find every real x where
+1   a/(x - 2) = x + 2
+    this needs x - 2 != 0, which is added to the question
+> clear fractions
+2   a = x^2 - 4                                     same as 1, since x - 2 != 0: multiplied by x - 2
+> expand
+    that changes nothing, and is left out
+> collect
+3   x^2 - a - 4 = 0                                 same as 2
+> complete the square
+4   x^2 = a + 4                                     same as 3
+> split on a >= -4
+  when a >= -4
+4     x^2 = a + 4                                   again
+  > take square roots
+5     x = sqrt(a + 4) or x = -sqrt(a + 4)           same as 4, since a + 4 >= 0
+      whether x = sqrt(a + 4) holds is not settled: it needs sqrt(a + 4) - 2 != 0. You can split on a = 0
+  > split on a = 0
+    when a = 0
+6       x = 2 or x = -2                             same as 5, since a = 0
+        x = 2 fails: x - 2 != 0, and that becomes 0 != 0
+        x = -2 holds in the question
+    when a != 0
+5       x = sqrt(a + 4) or x = -sqrt(a + 4)         again
+        x = sqrt(a + 4) holds in the question
+        x = -sqrt(a + 4) holds in the question
+  when a < -4
+4     x^2 = a + 4                                   again
+7     none                                          same as 4: a square is never below 0
+
+answer:
+  when a = 0:
+    x = -2
+  when a >= -4 and a != 0:
+    x = sqrt(a + 4)
+    x = -sqrt(a + 4)
+  when a < -4:
+    none
+right, complete, covering: proved
+
+=== Always, for one value
+
+x/(x - a) + a/(x + a) = 1
+let a be a real number
+find every real x where
+1   x/(x - a) + a/(x + a) = 1
+    this needs x - a != 0, which is added to the question
+    this needs x + a != 0, which is added to the question
+> clear fractions
+2   x^2 + 2a x - a^2 = x^2 - a^2                    same as 1, since x^2 - a^2 != 0: multiplied by x^2 - a^2
+> collect
+3   2a x = 0                                        same as 2
+> split on a = 0
+  when a = 0
+4     0 = 0                                         same as 3, since a = 0
+5     always                                        same as 4
+  when a != 0
+3     2a x = 0                                      again
+  > solve
+6     x = 0                                         same as 3, since 2a != 0
+      x = 0 holds in the question
+
+answer:
+  when a = 0:
+    every real x where x != 0
+  when a != 0:
+    x = 0
+right, complete, covering: proved
+
+=== Squaring first, and what to split on instead
+
+sqrt(4x^2 - 4a x + a^2) = a - 2x
+let a be a real number
+find every real x where
+1   sqrt(4x^2 - 4a x + a^2) = a - 2x
+> square both sides
+2   4x^2 - 4a x + a^2 = (a - 2x)^2                  follows from 1, and may add solutions
+3   always                                          same as 2
+    always true, but squaring before this may have added values, and not all can be tried. Undo it, and split first on a - 2x >= 0
+took back `square both sides`, now at 1: sqrt(4x^2 - 4a x + a^2) = a - 2x
+> split on a - 2x >= 0
+  when a - 2x >= 0
+1     sqrt(4x^2 - 4a x + a^2) = a - 2x              again
+2     always                                        same as 1
+  when a - 2x < 0
+1     sqrt(4x^2 - 4a x + a^2) = a - 2x              again
+3     none                                          same as 1: a square root is never below 0
+
+answer:
+  every real x where a - 2x >= 0
+right, complete: proved
+
+=== A dropped alternative with a root in it
+
+sqrt(3x) = 2x - 2
+let a be a real number
+find every real x where
+1   sqrt(3x) = 2x - 2
+    this needs 3x >= 0, which is added to the question
+> split on 2x - 2 >= 0
+  when 2x - 2 >= 0
+1     sqrt(3x) = 2x - 2                             again
+  > square both sides
+2     3x = (2x - 2)^2                               same as 1
+  > collect
+3     4x^2 - 11x + 4 = 0                            same as 2
+  > complete the square
+4     (2x - 11/4)^2 = 57/16                         same as 3
+  > take square roots
+5     2x - 11/4 = sqrt(57)/4 or 2x - 11/4 = -sqrt(57)/4  same as 4
+6     2x - 11/4 = sqrt(57)/4                        same as 5: 2x - 11/4 = -sqrt(57)/4 cannot be here
+  > solve
+7     x = sqrt(57)/8 + 11/8                         same as 6
+      x = sqrt(57)/8 + 11/8 holds in the question
+  when 2x - 2 < 0
+1     sqrt(3x) = 2x - 2                             again
+8     none                                          same as 1: a square root is never below 0
+
+answer:
+  x = sqrt(57)/8 + 11/8
+right, complete: proved
+
 === Small mistakes in typing
 
 x^2 = 4

@@ -11,7 +11,7 @@ let expect what ok = if not ok then incr failed; Printf.printf "%s  %s\n" (if ok
 
 let session name w lines =
   title name;
-  print_string (Session.output w.Work.session);
+  print_string (Session.shown w.Work.session);
   List.iter (fun l -> print_string (fst (Work.perform w l))) lines
 
 let example ?number file = snd (Work.load ?number ("../examples/" ^ file))
@@ -50,6 +50,13 @@ let sessions () =
     [ "set factors to 0"; "on 2: split on a >= 0"; "on 1: try 0"; "on 1: on 2: add a" ];
   session "What a root equals must not be below 0" (equation "sqrt(2x + a) = x - 1")
     [ "square both sides; collect; complete the square; split on a >= -3; take square roots; solve"; "split on a <= -2" ];
+  session "A known value is put in, and what changes nothing is left out" (equation "a/(x - 2) = x + 2")
+    [ "clear fractions; expand; collect; complete the square"; "split on a >= -4; take square roots; split on a = 0" ];
+  session "Always, for one value" (equation "x/(x - a) + a/(x + a) = 1") [ "clear fractions; collect; split on a = 0; solve" ];
+  session "Squaring first, and what to split on instead" (equation "sqrt(4x^2 - 4a x + a^2) = a - 2x")
+    [ "square both sides"; "undo; split on a - 2x >= 0" ];
+  session "A dropped alternative with a root in it" (equation "sqrt(3x) = 2x - 2")
+    [ "split on 2x - 2 >= 0; square both sides; collect; complete the square; take square roots; solve" ];
   session "Small mistakes in typing" (equation "x^2 = 4")
     [ "devide by 2"; "add"; "add b"; "add 1/2x"; "split on x"; "split on x = 1 or x = 2"; "divide by 0"; "take square roots" ]
 
@@ -185,7 +192,7 @@ let example_files () =
     let _, done_ = Work.perform w operations in
     let found = from_answer (fst (Check.working p (Session.whole w.session))) in
     Printf.printf "%s, %d. The file's answer: %s\n" file number (show_cells written);
-    expect "the operations go through, and every case is closed" (done_ && w.session.finished);
+    expect "the operations go through, and every case is closed" (done_ && Session.open_case w.session.root = None);
     let ok, n = same_answers written found in
     expect (Printf.sprintf "the same answer as by operations, at %d values of a" n) ok;
     match Check.working p (match part "working" with T (l, _) :: _ as all when case l <> None -> Start (snd (Check.unknown p)) :: working all | l -> working l) with

@@ -91,32 +91,33 @@ let question () =
 
 let plan = [ "solve"; "set factors to 0"; "factor"; "take square roots"; "clear fractions"; "complete the square"; "collect"; "square both sides"; "expand" ]
 
-(* Takes whatever operation goes, and every split offered. *)
+let finished w = Session.open_case w.Work.session.root = None
+
+(* Takes whatever operation goes, and every split offered. Where a root equals something
+   else, the sign of that is split on before squaring. *)
 let solve problem =
   let w = Work.start problem in
   let rec go n seen =
-    if w.session.finished then true
+    if finished w then true
     else if n = 0 then false
     else begin
-      let here = Work.(match Session.open_case w.session.root with Some c -> snd (Session.current c) | None -> true_) in
-      (* the last split named in what was said, which is for the case now open *)
-      let offers text =
-        String.split_on_char '\n' text |> List.filter_map (fun l ->
-            let key = "You can split on " in
-            let k = String.length key and n = String.length l in
-            let rec find i = if i + k > n then None else if String.sub l i k = key then Some (String.sub l (i + k) (n - i - k)) else find (i + 1) in
-            find 0)
-        |> List.rev |> function
-        | s :: _ -> Some (if String.ends_with ~suffix:"." s then String.sub s 0 (String.length s - 1) else s)
-        | [] -> None in
+      let here, facts = match Session.open_case w.session.root with
+        | Some c -> (snd (Session.current c), c.facts) | None -> (true_, []) in
+      (* the last split offered, which is for the case now open *)
+      let offered told =
+        List.fold_left (fun last -> function Session.Said { split = Some s; back = None; _ } -> Some s | _ -> last) None told in
       (* does it, and then every split that is offered *)
       let rec act times o =
-        let shown, ok = Work.perform w o in
-        match offers shown with
-        | Some s when times > 0 && not w.session.finished -> act (times - 1) ("split on " ^ s) || ok
+        let split, ok = match Work.one w o with
+          | Done told -> (offered told, true) | Nothing_new _ -> (None, false) | Refused { split; _ } -> (split, false) in
+        match split with
+        | Some s when times > 0 && not (finished w) -> act (times - 1) ("split on " ^ Text.show s) || ok
         | _ -> ok in
+      let root = function Apply ("sqrt", [ u ]) -> mentions "x" u | _ -> false in
       let hand = match here with
-        | Apply ("equal", [ l; r ]) when List.exists (function Apply ("sqrt", [ u ]) -> mentions "x" u | _ -> false) [ l; r ] -> [ "square both sides" ]
+        | Apply ("equal", [ l; r ]) when root l || root r ->
+            let c = at_most (real 0) (if root l then r else l) in
+            (if Check.follows facts c || Check.fails facts c then [] else [ "split on " ^ Text.show c ]) @ [ "square both sides" ]
         | Apply ("equal", [ l; r ]) when mentions "x" l && mentions "x" r && not (String.contains (Text.show here) '/') -> [ "solve"; "collect" ]
         | _ -> [] in
       let done_ = List.exists (fun o -> not (List.mem (here, o) seen) && act 6 o) (hand @ plan) in
@@ -145,7 +146,7 @@ let try_problems count =
               | [ Problem.Is (_, v) ] -> Text.show v | [ Problem.Any { where; _ } ] -> "every " ^ Text.show where | _ -> "?" in
             Printf.printf "%s | %s\n" (Text.show q)
               (String.concat " ; " (List.map (fun (c, l) -> Text.show c ^ " : " ^ String.concat " , " (List.map sol l)) cells))
-        | false, w -> Printf.printf "OPEN %s | after %s\n" (Text.show q) (String.concat "; " w.done_)
+        | false, w -> Printf.printf "OPEN %s | after %s\n" (Text.show q) (String.concat "; " (Work.operations w))
         | exception e -> Printf.printf "BROKEN %s %s\n" (Text.show q) (Printexc.to_string e))
   done;
   Printf.eprintf "%d of %d solved. The slowest took %.1f s: %s\n" !solved count (fst !slow) (snd !slow)

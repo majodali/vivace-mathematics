@@ -104,8 +104,7 @@ and exact_div (p : t) (d : t) =
 
 (* The largest number that divides every coefficient, with the sign of the first. *)
 and content (p : t) =
-  let g, l = M.fold (fun _ (q : Q.t) (g, l) -> (Q.gcd g q.n, Q.mul_int l q.d / Q.gcd l q.d)) p (0, 1) in
-  let c = Q.make g l in
+  let c = M.fold (fun _ q c -> Q.common c q) p Q.zero in
   if Q.sign (snd (leading p)) < 0 then Q.neg c else c
 
 and frac num den =
@@ -158,15 +157,13 @@ and root f =
   else
     let c = content f.num in
     let c' = if is_const f.num && is_const f.den && Q.sign c < 0 then raise (No_value "it is the root of a number below 0")
-      else { c with Q.n = abs c.n } in
-    (* sqrt(n/d) = sqrt(n d)/d *)
-    let r, m = Q.square_part (Q.mul_int c'.n c'.d) in
-    let out = Q.make r c'.d in
+      else Q.abs c in
+    let out, m = Q.square_part c' in
     if is_const f.num && is_const f.den then
       let under = List.fold_left (fun acc p -> mul acc (letter (sqrt (real p)))) one (Q.primes m) in
       { num = scale out under; den = one }
     else
-      let inner = scale (Q.div (Q.int m) c') f.num in
+      let inner = scale (Q.div m c') f.num in
       let e = if is_const f.den then to_expr inner else O.(to_expr inner / to_expr f.den) in
       { num = scale out (letter (sqrt e)); den = one }
 
@@ -179,19 +176,28 @@ and terms ?about (p : t) =
   let power_of m = match about with None -> 0 | Some x -> Option.value ~default:0 (List.assoc_opt (Name x) m) in
   let factor (x, i) = if i = 1 then x else power x i in
   let rest = function [] -> None | f :: r -> Some (List.fold_left (fun a f -> O.(a * factor f)) (factor f) r) in
+  (* sqrt(3) sqrt(19) is written sqrt(57) *)
+  let joined m =
+    let number = function (Apply ("sqrt", [ Apply ("real", [ Whole n ]) ]), 1) -> Some n | _ -> None in
+    let roots, others = List.partition (fun f -> number f <> None) m in
+    match List.fold_left (fun q f -> Q.mul q (Q.int (Option.get (number f)))) Q.one roots with
+    | q when List.length roots > 1 && Q.compare q (Q.int Q.most) <= 0 -> (sqrt (real (Q.top q)), 1) :: others
+    | _ -> m
+    | exception Q.Too_large -> m in
   M.bindings p
   |> List.sort (fun (m, _) (n, _) ->
          let c = compare (power_of n) (power_of m) in
          if c <> 0 then c else order n m)
-  |> List.map (fun (m, q) -> (q, rest m))
+  |> List.map (fun (m, q) -> (q, rest (joined m)))
 
 (* A number times something, written: 3x/2. The number is above 0. *)
-and times (q : Q.t) e =
+and times q e =
+  let n = Q.top q in
   let rec into e = match e with                  (* 2 before a x gives 2a x *)
     | Apply ("multiply", [ a; b ]) -> O.(into a * b)
-    | e -> O.(real q.n * e) in
-  let top = match e with None -> real q.n | Some e -> if q.n = 1 then e else into e in
-  if q.d = 1 then top else O.(top / real q.d)
+    | e -> O.(real n * e) in
+  let top = match e with None -> real n | Some e -> if n = 1 then e else into e in
+  if Q.is_whole q then top else O.(top / real (Q.bottom q))
 
 and sum terms =
   (* 1 - a is easier to read than -a + 1 *)

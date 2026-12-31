@@ -1,4 +1,4 @@
 (executable
  (name main)
  (public_name vivace-math)
- (libraries vivace_mathematics))
+ (libraries unix vivace_mathematics))

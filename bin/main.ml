@@ -19,14 +19,14 @@ let number = function [] -> None | n :: _ -> (match int_of_string_opt n with Som
 let typing path n =
   let _, w = Work.load ?number:n path in
   let person = Unix.isatty Unix.stdin in
-  print_string (Session.output w.session);
+  print_string (Session.shown w.session);
   let rec go () =
     if person then (print_string "? "; flush stdout);
     match input_line stdin with
     | exception End_of_file -> ()
     | "quit" -> ()
     | "help" -> print_endline Operation.help; go ()
-    | "show" -> print_string (Session.output (Work.replay w.problem w.done_)); go ()
+    | "show" -> print_string (Session.shown w.session); go ()
     | line -> print_string (fst (Work.perform w (File.strip_comment line))); go () in
   go ()
 
@@ -37,18 +37,17 @@ let () =
         if Sys.file_exists work then fail (work ^ " is there already");
         let _, w = Work.load ?number:(number rest) file in
         Work.save work w;
-        print_string (Session.output w.session)
+        print_string (Session.shown w.session)
     | [ "do"; work; operations ] ->
         let ours, w = Work.load work in
         if not ours then fail (work ^ " is not a work file. Start one with `new`");
-        ignore (Session.output w.session);
         let shown, ok = Work.perform w operations in
         Work.save work w;
         print_string shown;
         if not ok then exit 1
     | [ "show"; work ] ->
         let _, w = Work.load work in
-        print_string (Session.output w.session)
+        print_string (Session.shown w.session)
     | "solve" :: file :: rest -> typing file (number rest)
     | [ "help" ] | [] -> print_endline (usage ^ Operation.help)
     | _ -> fail "not a command. `vivace-math help` lists them"

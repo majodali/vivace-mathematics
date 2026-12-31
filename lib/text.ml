@@ -57,6 +57,23 @@ and compare_ a op back b =
   else show a ^ " " ^ op ^ " " ^ show b
 and join other e = match e with Apply (o, _) when o = other -> "(" ^ show e ^ ")" | _ -> show e
 
+(* {1 Mathematics inside a message}
+
+   It stands between two marks, so that a page can set it as mathematics. The text
+   form takes the marks out. *)
+
+let said e = "\001" ^ show e ^ "\002"
+let plain = String.map (function '\001' | '\002' -> '\000' | c -> c)
+let plain s = String.concat "" (String.split_on_char '\000' (plain s))
+
+type piece = Words of string | Mathematics of string
+let pieces s =
+  String.split_on_char '\001' s
+  |> List.mapi (fun i part -> if i = 0 then [ Words part ] else match String.index_opt part '\002' with
+      | Some k -> [ Mathematics (String.sub part 0 k); Words (String.sub part (k + 1) (String.length part - k - 1)) ]
+      | None -> [ Words part ])
+  |> List.concat |> List.filter (( <> ) (Words ""))
+
 (* {1 Reading} *)
 
 type token = Num of int | Id of string | Sym of string | End
@@ -75,8 +92,8 @@ let tokens text =
           let j = upto is_digit i in
           if j < n && text.[j] = '.' then refuse "%s: write a fraction, as 3/2. A decimal point is not read" (sub i (upto (fun c -> is_digit c || c = '.') i));
           (match int_of_string_opt (sub i j) with
-           | Some v -> go j (Num v :: acc)
-           | None -> refuse "%s is too large a number" (sub i j))
+           | Some v when v <= Q.most -> go j (Num v :: acc)
+           | _ -> refuse "%s is too large a number" (sub i j))
       | c when is_letter c ->
           let j = upto (fun c -> is_letter c || is_digit c || c = '_' || c = '\'') i in
           go j (Id (sub i j) :: acc)

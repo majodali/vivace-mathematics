@@ -50,11 +50,11 @@ let after prefix s =
   let n = String.length prefix in
   if String.length s > n && String.sub s 0 n = prefix then Some (String.trim (String.sub s n (String.length s - n))) else None
 
-let rec show = function
-  | Add e -> "add " ^ Text.show e
-  | Subtract e -> "subtract " ^ Text.show e
-  | Multiply e -> "multiply by " ^ Text.show e
-  | Divide e -> "divide by " ^ Text.show e
+let rec say said = function
+  | Add e -> "add " ^ said e
+  | Subtract e -> "subtract " ^ said e
+  | Multiply e -> "multiply by " ^ said e
+  | Divide e -> "divide by " ^ said e
   | Swap -> "swap sides"
   | Expand -> "expand"
   | Collect -> "collect"
@@ -65,10 +65,11 @@ let rec show = function
   | Take_roots -> "take square roots"
   | Square -> "square both sides"
   | Solve -> "solve"
-  | Use s -> "use " ^ Text.show s
-  | Split s -> "split on " ^ Text.show s
-  | On (n, o) -> Printf.sprintf "on %d: %s" n (show o)
-  | Try e -> "try " ^ Text.show e
+  | Use s -> "use " ^ said s
+  | Split s -> "split on " ^ said s
+  | On (n, o) -> Printf.sprintf "on %d: %s" n (say said o)
+  | Try e -> "try " ^ said e
+let show = say Text.show
 
 (* {1 What an operation needs} *)
 
@@ -165,9 +166,9 @@ let need facts condition =
     let split = match split with Some s when Check.not_shown facts s <> None -> None | s -> s in
     match condition with
     | Apply ("not", [ Apply ("equal", [ e; Apply ("real", [ Whole 0 ]) ]) ]) when names e = [] -> refuse "this is 0, so nothing can be told from it"
-    | Apply ("not", [ Apply ("equal", [ e; Apply ("real", [ Whole 0 ]) ]) ]) -> refuse ?split "%s %s 0" (Text.show e) here
-    | Apply ("at-most", [ Apply ("real", [ Whole 0 ]); e ]) -> refuse ?split "%s %s below 0" (Text.show e) here
-    | c -> refuse ?split "this needs %s, which %s" (Text.show c) (if known_not then "is false here" else "is not known here")
+    | Apply ("not", [ Apply ("equal", [ e; Apply ("real", [ Whole 0 ]) ]) ]) -> refuse ?split "%s %s 0" (Text.said e) here
+    | Apply ("at-most", [ Apply ("real", [ Whole 0 ]); e ]) -> refuse ?split "%s %s below 0" (Text.said e) here
+    | c -> refuse ?split "this needs %s, which %s" (Text.said c) (if known_not then "is false here" else "is not known here")
   end
 
 (* {1 The next statement} *)
@@ -178,14 +179,15 @@ let not_0 e = not_ (equal e (real 0))
 
 (* One equation. What it leads to may be several, joined by `or`. *)
 let on_equation facts x op l r =
-  let show = Text.show and ux = Name x in
+  let said = Text.said and ux = Name x in
+  let x_ = said ux in
   let done_ ?(needs = []) ?because s =
     { gives = s; needs = List.filter (fun n -> names n <> []) needs; because } in
   let both f = equal (write x (f l)) (write x (f r)) in
   let quadratic () =
     let f = Poly.difference l r in
-    if not (is_whole f) then refuse "%s stands under a fraction line. Clear fractions first" x;
-    if Poly.hidden ux f.num then refuse "%s stands under a root. Bring the root to one side alone, and square both sides" x;
+    if not (is_whole f) then refuse "%s stands under a fraction line. Clear fractions first" x_;
+    if Poly.hidden ux f.num then refuse "%s stands under a root. Bring the root to one side alone, and square both sides" x_;
     Poly.coefficients ux f.num in
   match op with
   | Add e -> done_ (both (fun s -> add (side s) (side e)))
@@ -213,14 +215,12 @@ let on_equation facts x op l r =
           match Poly.exact_div acc d.num, Poly.exact_div d.num acc with
           | Some _, _ -> acc | None, Some _ -> d.num | None, None -> Poly.mul acc d.num) Poly.one (under l @ under r) in
       (* and the numbers that are left under a line *)
-      let numbers e = List.fold_left (fun n (_, (q : Q.t)) -> Q.mul_int n q.d / Q.gcd n q.d) 1
-          (Poly.M.bindings (Poly.fmul (value e) { num = least; den = Poly.one }).num) in
-      let n = numbers l and m = numbers r in
-      let by = Poly.to_expr ~about:x (Poly.scale (Q.int (Q.mul_int n m / Q.gcd n m)) least) in
+      let numbers e = List.map snd (Poly.M.bindings (Poly.fmul (value e) { num = least; den = Poly.one }).num) in
+      let by = Poly.to_expr ~about:x (Poly.scale (Q.clears (numbers l @ numbers r)) least) in
       if by = real 1 then refuse "there are no fractions";
       need facts (not_0 by);
       let w e = Poly.write ~about:x (value O.(e * by)) in
-      done_ ~needs:[ not_0 by ] ~because:("multiplied by " ^ show by) (equal (w l) (w r))
+      done_ ~needs:[ not_0 by ] ~because:("multiplied by " ^ said by) (equal (w l) (w r))
   | Factor ->
       if not (Poly.is_zero (value r).num) then refuse "the right side is not 0. Collect first";
       let f = value l in
@@ -258,11 +258,11 @@ let on_equation facts x op l r =
               let a' = Poly.to_expr a in
               need facts (not_0 a');
               let two = Q.int 2 and four = Q.int 4 in
-              if Poly.M.for_all (fun _ (q : Q.t) -> q.d = 1) half then
+              if Poly.M.for_all (fun _ q -> Q.is_whole q) half then
                 result [ not_0 a' ] (Poly.add (Poly.mul a lx) half) (Poly.sub (Poly.mul half half) (Poly.mul a c))
               else                               (* twice as much, to keep fractions out *)
                 result [ not_0 a' ] (Poly.add (Poly.scale two (Poly.mul a lx)) b) (Poly.sub (Poly.mul b b) (Poly.scale four (Poly.mul a c))))
-      | _ -> refuse "this is not a quadratic in %s" x)
+      | _ -> refuse "this is not a quadratic in %s" x_)
   | Take_roots -> (
       let base e = match e with
         | Apply ("power", [ b; Whole n ]) when n > 0 && n mod 2 = 0 -> Some (if n = 2 then b else power b (n / 2))
@@ -279,7 +279,7 @@ let on_equation facts x op l r =
                 | [| _; _; _ |] when is_whole (Poly.difference l r) && not (Poly.hidden ux (Poly.difference l r).num) -> ". You can complete the square" | _ -> "")) in
       if Poly.is_zero (value r).num then done_ (equal b (real 0))
       else if Check.holds facts (less r (real 0)) then
-        done_ ~because:(Printf.sprintf "a square is never below 0, and %s is" (show r)) false_
+        done_ ~because:(Printf.sprintf "a square is never below 0, and %s is" (said r)) false_
       else begin
         need facts (at_most (real 0) r);
         let f = value r in
@@ -298,23 +298,26 @@ let on_equation facts x op l r =
       done_ (equal (sq l) (sq r))
   | Solve -> (
       match quadratic () with
-      | [| _ |] -> refuse "%s is not in it" x
+      | [| _ |] -> refuse "%s is not in it" x_
       | [| b; a |] ->
           let a' = Poly.to_expr a in
           need facts (not_0 a');
           done_ ~needs:[ not_0 a' ] (equal ux (Poly.write (Poly.frac (Poly.neg b) a)))
-      | [| _; _; _ |] -> refuse "%s is squared here. You can factor, or complete the square" x
-      | _ -> refuse "%s has a power above 2 here. You can factor" x)
+      | [| _; _; _ |] -> refuse "%s is squared here. You can factor, or complete the square" x_
+      | _ -> refuse "%s has a power above 2 here. You can factor" x_)
   | Use s -> (
       match gives_value s with
-      | None -> refuse "%s does not give a name its value" (show s)
+      | None -> refuse "%s does not give a name its value" (said s)
       | Some (n, v) ->
-          if not (Check.holds facts s) then refuse ~split:s "%s is not known here" (show s);
+          if not (Check.holds facts s) then refuse ~split:s "%s is not known here" (said s);
           let put e = write x (side (replace (Name n) v e)) in
           done_ ~needs:[ s ] (equal (put l) (put r)))
   | Split _ | On _ | Try _ -> assert false
 
-let sides = function Apply ("equal", [ l; r ]) -> (l, r) | s -> refuse "%s is not an equation" (Text.show s)
+let sides = function
+  | Apply ("equal", [ l; r ]) -> (l, r)
+  | Apply (("true" | "false"), []) -> refuse "there is no equation left here"
+  | s -> refuse "%s is not an equation" (Text.said s)
 
 let rec read names x text =
   let text = String.concat " " (words text) in
@@ -368,6 +371,7 @@ let apply facts x statement op =
     | On (n, op) ->
         if n < 1 || n > List.length all then refuse "there is no number %d here" n;
         ((fun i s -> ignore s; i = n - 1), op)
+    | Use _ -> ((fun _ _ -> true), op)
     | op -> ((fun _ s -> List.length all = 1 || Check.value_of x s = None), op) in
   let results = List.mapi (fun i s ->
       if chosen i s then let l, r = sides s in on_equation facts x op l r
@@ -387,5 +391,5 @@ let why_never facts l r =
     else if root l && below r then Some "a square root is never below 0" else None in
   match one l r, one r l with
   | Some s, _ | _, Some s -> s
-  | _ when names l = [] && names r = [] -> Printf.sprintf "%s is not %s" (Text.show l) (Text.show r)
-  | _ -> Printf.sprintf "%s = %s cannot be here" (Text.show l) (Text.show r)
+  | _ when names l = [] && names r = [] -> Printf.sprintf "%s is not %s" (Text.said l) (Text.said r)
+  | _ -> Printf.sprintf "%s cannot be here" (Text.said (equal l r))

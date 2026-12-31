@@ -107,8 +107,8 @@ let divide_side x by e =
 (* {1 Factors} *)
 
 let root_of_number (q : Q.t) =
-  let r, m = Q.square_part (Q.mul_int q.n q.d) in
-  if Q.sign q >= 0 && m = 1 then Some (Q.make r q.d) else None
+  if Q.sign q < 0 then None
+  else let r, m = Q.square_part q in if m = Q.one then Some r else None
 
 (* The polynomial whose square is p, if there is one. *)
 let square_root (p : Poly.t) =
@@ -139,9 +139,9 @@ let common (p : Poly.t) =
   let c = Poly.M.singleton (Option.value ~default:[] low) (Poly.content p) in
   (c, Option.get (Poly.exact_div p c))
 
-let divisors n =
-  let n = abs n in
-  if n > 100_000 then [] else List.filter (fun d -> n mod d = 0) (List.init n succ)
+let divisors q =
+  if Q.compare (Q.abs q) (Q.int 100_000) > 0 then [] else
+  let n = Q.top (Q.abs q) in List.filter (fun d -> n mod d = 0) (List.init n succ)
 
 (* p as a product, with fractions for its numbers. *)
 let factor x (p : Poly.t) =
@@ -167,11 +167,12 @@ let factor x (p : Poly.t) =
               let number i = if Poly.is_const c.(i) then Some (Poly.to_const c.(i)) else None in
               let n = Array.length c - 1 in
               let candidates = match number 0, number n with
-                | Some (low : Q.t), Some (high : Q.t) when low.d = 1 && high.d = 1 ->
-                    List.concat_map (fun a -> List.concat_map (fun b -> [ Q.make a b; Q.make (-a) b ]) (divisors high.n)) (divisors low.n)
+                | Some low, Some high when Q.is_whole low && Q.is_whole high ->
+                    List.concat_map (fun a -> List.concat_map (fun b -> [ (a, b); (-a, b) ]) (divisors high)) (divisors low)
                 | _ -> [] in
-              let try_ (r : Q.t) =
-                let one = Poly.sub (Poly.scale (Q.int r.d) lx) (Poly.const (Q.int r.n)) in
+              let try_ (a, b) =
+                let r = Q.make a b in
+                let one = Poly.sub (Poly.scale (Q.int (Q.bottom r)) lx) (Poly.const (Q.int (Q.top r))) in
                 Option.map (fun two -> (one, two)) (Poly.exact_div p one) in
               match List.find_map try_ candidates with
               | Some (one, two) -> one :: split (snd (common two)) @ [ fst (common two) ]

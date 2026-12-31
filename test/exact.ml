@@ -20,8 +20,8 @@ let rec value env e : Q.t = match e with
   | Apply ("sqrt", [ a ]) ->
       let a = value env a in
       if Q.sign a < 0 then raise No_value;
-      let root n = let r = int_of_float (Stdlib.sqrt (float n)) in List.find_opt (fun r -> r * r = n) [ r - 1; r; r + 1 ] in
-      (match root a.n, root a.d with Some n, Some d -> Q.make n d | _ -> raise Skip)
+      let root n = let r = Float.round (Stdlib.sqrt n) in if r *. r = n then r else raise Skip in
+      Q.over (root a.n) (root a.d)
   | _ -> assert false
 
 let rec truth env s = match s with
