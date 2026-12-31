@@ -573,7 +573,9 @@ $("own-close").onclick = () => own(false);
 let whole = null;
 $("own-where").addEventListener("paste", e => { const t = (e.clipboardData || { getData: () => "" }).getData("text"); if (/^find:/m.test(t)) { e.preventDefault(); whole = t; $("own-where").value = "(a whole file)"; } });
 $("own-where").addEventListener("input", () => { whole = null; });
-$("own").onsubmit = async e => {
+/* The button and not the form: a page shown inside another may not be allowed to send a form. Enter
+   in a field presses the button too. */
+$("own-start").onclick = async e => {
   e.preventDefault();
   const why = $("own-why"); why.hidden = true;
   let text = whole;
@@ -587,7 +589,7 @@ $("own").onsubmit = async e => {
   if (came.came !== "done") { set(why, (came.why || "This cannot be read") + "."); why.hidden = false; return; }
   own(false);
 };
-$("typed").onsubmit = async e => {
+$("do").onclick = async e => {
   e.preventDefault();
   const field = $("operation"), text = field.value.trim();
   if (!text) return;

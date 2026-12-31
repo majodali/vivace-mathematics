@@ -204,6 +204,24 @@ const parts = {
     }
   },
 
+  async "Inside another page, with little allowed"(browser) {
+    const outer = await browser.newPage(); outer.setDefaultTimeout(8000);
+    const rules = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; worker-src 'none'";
+    await outer.route("http://page.test/**", r => r.request().url().endsWith("/page")
+      ? r.fulfill({ body: fs.readFileSync(page_file, "utf8"), contentType: "text/html; charset=utf-8", headers: { "content-security-policy": rules } })
+      : r.fulfill({ body: '<!DOCTYPE html><iframe sandbox="allow-scripts" src="/page" style="width: 1200px; height: 800px"></iframe>', contentType: "text/html" }));
+    await outer.goto("http://page.test/");
+    const page = outer.frame({ url: /page$/ });
+    await page.waitForFunction(() => document.querySelectorAll(".offer").length > 1);
+    await page.fill("#operation", "split on a <= 1; take square roots; solve"); await page.press("#operation", "Enter");
+    await page.waitForFunction(() => document.querySelectorAll("#answer .cell").length === 3);
+    expect("it solves without a worker, storage or forms", true);
+    await page.click("#own-open"); await page.fill("#own-where", "2x = 6"); await page.press("#own-where", "Enter");
+    await page.waitForFunction(() => document.querySelector("#title").textContent === "Your own question");
+    expect("and takes a question", true);
+    await outer.close();
+  },
+
   async "Without a worker"(browser) {
     const page = await browser.newPage(); page.setDefaultTimeout(8000);
     await page.addInitScript(() => { window.Worker = class { constructor() { throw new Error("not allowed"); } }; });
