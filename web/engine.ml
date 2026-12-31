@@ -39,7 +39,10 @@ let kept kind names text =
   let key = (kind, names, str text) in
   match Hashtbl.find_opt read key with
   | Some e -> e
-  | None -> let e = (if kind = "value" then Text.value else Text.statement) names (str text) in Hashtbl.replace read key e; e
+  | None ->
+      (* "every x" is `true` in the model, and nobody types that *)
+      let e = if str text = "true" then Expr.true_ else (if kind = "value" then Text.value else Text.statement) names (str text) in
+      Hashtbl.replace read key e; e
 
 let flat l = Js.array (Array.map Js.number_of_float (Array.of_list (List.concat_map (fun (a, b) -> [ a; b ]) l)))
 let list l = Js.array (Array.of_list l)

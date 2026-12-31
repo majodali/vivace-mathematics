@@ -35,14 +35,22 @@ let halve f lo hi =                              (* f is true at lo and false at
   let rec go lo hi n = if n = 0 then (lo, hi) else let m = (lo +. hi) /. 2. in if f m then go m hi (n - 1) else go lo m (n - 1) in
   go lo hi 60
 
-(* Where f is 0 between lo and hi: it changes sign, or it touches 0. *)
+(* Where f is 0 between lo and hi: it changes sign, or it touches 0. Where it is 0 all along, only
+   the ends of that count. *)
 let zeros ?(steps = 400) f lo hi =
   let at i = lo +. ((hi -. lo) *. float_of_int i /. float_of_int steps) in
   let v = Array.init (steps + 1) (fun i -> f (at i)) in
   let found = ref [] in
   let add x = if not (List.exists (fun y -> Float.abs (x -. y) < (hi -. lo) *. 1e-6) !found) then found := x :: !found in
   Array.iteri (fun i y ->
-      if y = 0. then add (at i)
+      let zero j = j >= 0 && j <= steps && v.(j) = 0. in
+      let edge j = Float.round (snd (halve (fun x -> f x <> 0.) (at j) (at i)) *. 1e12) /. 1e12 in
+      if y = 0. then
+        match zero (i - 1), zero (i + 1) with
+        | false, false -> add (at i)
+        | true, false when i < steps -> add (edge (i + 1))
+        | false, true when i > 0 -> add (edge (i - 1))
+        | _ -> ()
       else if i > 0 && has_value y && has_value v.(i - 1) && v.(i - 1) *. y < 0. then begin
         let up = v.(i - 1) < 0. in
         let a, b = halve (fun x -> f x < 0. = up) (at (i - 1)) (at i) in

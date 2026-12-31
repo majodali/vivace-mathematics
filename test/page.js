@@ -25,6 +25,9 @@ const terminal = work => {
 async function opened(browser, options = {}) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", ...options });
   page.setDefaultTimeout(8000);
+  /* What the engine raises is a list, so it is taken apart here to be read. */
+  await page.addInitScript(() => addEventListener("error", e => { if (e.error) console.error("raised: " + JSON.stringify(e.error, (k, v) => v && typeof v === "object" && "c" in v ? v.c : v) + " " + e.message); }));
+  page.on("console", m => { if (m.type() === "error") expect("no error in the page", false, m.text()); });
   page.on("pageerror", e => expect("no error in the page", false, e.message));
   await page.goto("file://" + page_file);
   /* Whatever was asked for is done, and all that can be done next has been tried. */
@@ -151,6 +154,11 @@ const parts = {
     expect("the values where it changes can be pressed", JSON.stringify(await page.see(".stops button")) === '["−4","0"]', await page.see(".stops button"));
     await page.locator(".stops button").first().click();
     expect("at -4 both are the same", JSON.stringify(await marks()) === '["x = 0"]', await marks());
+    /* Two givens, and every x at one pair of values */
+    await page.open("Two straight lines");
+    await page.type_in(problems["Two straight lines"][0]);
+    await page.evaluate(() => { for (const [n, v] of [["a", 1], ["b", 0]]) { const s = document.getElementById("move-" + n); s.value = v; s.oninput(); } });
+    expect("where every x is an answer, the line is marked as a whole", (await page.see("#here"))[0].includes("every real x") && await page.locator('#svg path[stroke-width="9"]').count() === 1, await page.see("#here"));
     /* A line from squaring crosses where nothing is solved */
     await page.open("Working that adds a solution");
     await page.type_in("square both sides; collect; factor; set factors to 0; solve");
@@ -166,8 +174,10 @@ const parts = {
     expect("its letters are given", (await page.see("#given"))[0].replace(/ /g, "").startsWith("Letkbearealnumber.Letmbearealnumber.Supposek>0"), await page.see("#given"));
     await page.type_in("divide by k; split on m >= 0; take square roots");
     expect("and it is solved", await page.locator("#answer").isVisible() && await page.locator(".slider").count() === 2);
-    await page.evaluate(() => { const s = document.getElementById("move-k"); s.value = -2; s.oninput(); });
-    expect("a value that is not supposed is said to be so", (await page.see("#here"))[0].startsWith("Outside of what is supposed"));
+    const k = v => page.evaluate(v => { const s = document.getElementById("move-k"); s.value = v; s.oninput(); return document.querySelector(".slider output").textContent; }, v);
+    expect("what is given moves only as far as is supposed", (await k(2)).includes("2") && /=\s2$/.test(await k(-2)) && (await page.see("#proviso"))[0].startsWith("k stops here"), await k(-2));
+    await ask("k x = 1", "k > 100");
+    expect("what is supposed may lie outside of the slider, and that is said", (await page.see("#here"))[0].startsWith("Outside of what is supposed"));
     for (const [where, said] of [["ax = 1", "write a x"], ["x^2 + 1", "comparison"], ["1/2x = 3", "under it or beside it"], ["x < 1", "only an equation"], ["", "Write an equation first"]]) {
       await ask(where);
       expect(`${where || "nothing"}: ${(await page.see("#own-why"))[0]}`, ((await page.see("#own-why"))[0] || "").includes(said) && await page.locator("#own-why").isVisible());

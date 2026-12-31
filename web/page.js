@@ -53,25 +53,30 @@ const open = (from, operations = []) => alone(async () => {
   if (operations.length) came = await engine("perform", operations.join("; "));
   source = from; state = came.state; drawn = "question"; $("said").replaceChildren();
   for (const k in at) delete at[k];
-  for (const n of state.names) at[n] = 1;
-  for (const m of state.view.moves) {
-    /* a value to begin with at which there is something to see: the two sides meet, as often as may be */
-    let best = -1, chosen;
-    for (const t of [.8, .65, .35, .2]) {
-      at[m.name] = Math.round((m.from + (m.to - m.from) * t) * 2) / 2 || 0;
-      const meet = vivace.changes(names(), values(), state.x, state.events[0].where.text, state.view.from, state.view.to).length;
-      if (meet > best) { best = meet; chosen = at[m.name]; }
-    }
-    at[m.name] = chosen;
-  }
+  begin();
   sliders(); home(); fresh();
   $("problem").value = String(from.index ?? "own");
   return came;
 });
 
+/* Values to begin with: such as are supposed, and at which the two sides meet as often as may be. */
+function begin() {
+  const moves = state.view.moves, share = moves.length < 3 ? [.8, .65, .35, .2, .5, 1, 0] : [.8, .35, 1];
+  let some = [{}];
+  for (const m of moves) some = some.flatMap(v => share.map(t => ({ ...v, [m.name]: Math.round((m.from + (m.to - m.from) * t) * 2) / 2 || 0 }))).slice(0, 500);
+  let best = -1, chosen = some[0];        /* what is supposed may lie outside of all of them */
+  for (const v of some) {
+    Object.assign(at, v);
+    if (!supposed()) continue;
+    const meet = vivace.changes(names(), values(), state.x, state.events[0].where.text, state.view.from, state.view.to).length;
+    if (meet > best) { best = meet; chosen = v; }
+  }
+  Object.assign(at, chosen);
+}
+
 /* Shows the state as it now is. */
 function fresh() {
-  keep(); working(); into_case(); offers(null); draw();
+  halted = null; keep(); working(); into_case(); offers(null); draw();
 }
 
 /* ---- The working ---- */
@@ -306,6 +311,7 @@ document.addEventListener("keydown", e => {
 const names = () => [...state.names, state.x];
 const values = () => state.names.map(n => at[n]);
 const holds = text => vivace.holds(names(), values(), text);
+const supposed = () => state.suppose.every(holds);
 
 function home() {
   const v = state.view; view = { x: (v.from + v.to) / 2, y: 0, w: (v.to - v.from) * 1.04 };
@@ -424,7 +430,7 @@ function here(found, outside, n, mine) {
   const box = $("here"), bad = state.suppose.filter(s => !holds(s));
   box.replaceChildren();
   const say = html => box.append(set(el("span"), html));
-  if (bad.length) box.textContent = `Outside of what is supposed: ${bad.join(", ")}.`;
+  if (bad.length) box.textContent = `Outside of what is supposed: ${bad.map(plainly).join(", ")}.`;
   else if (!found) box.textContent = state.names.length ? "Not worked out yet for this value." : "Not worked out yet.";
   else {
     const { cell } = found;
@@ -440,6 +446,7 @@ function here(found, outside, n, mine) {
   if (other.length) notes.push(`This line is about the case ${other.join(" and ")}, and that does not hold now.`);
   if (mine.some(c => c.on_x)) notes.push("The faded part belongs to another case.");
   if (follows.some(f => n >= f)) notes.push("This line came from squaring, so its curves may also meet where the question does not hold. Only the dots are solutions.");
+  if (halted) notes.push(`${halted} stops here, since ${state.suppose.map(plainly).join(" and ")} is supposed.`);
   if (!notes.length) notes.push("The dots come from the working. The curves are drawn from rounded values, and prove nothing.");
   set($("proviso"), notes.join(" "));
 }
@@ -460,13 +467,12 @@ function sliders() {
     input.oninput = () => {
       let v = +input.value; const near = (m.to - m.from) / 90;
       const stop = (stops.at || []).find(s => Math.abs(s - v) < near);
-      v = stop !== undefined ? stop : Math.round(v * 100) / 100;
-      at[m.name] = v; moved(); draw();
+      move(m.name, stop !== undefined ? stop : Math.round(v * 100) / 100);
     };
     input.onkeydown = e => {
       const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
       if (!by) return;
-      e.preventDefault(); at[m.name] = clamp(Math.round((at[m.name] + by * (e.shiftKey ? .5 : .05)) * 100) / 100, m.from, m.to); moved(); draw();
+      e.preventDefault(); move(m.name, clamp(Math.round((at[m.name] + by * (e.shiftKey ? .5 : .05)) * 100) / 100, m.from, m.to));
     };
     right.append(input, stops); row.append(out, right); box.append(row);
     row.show = () => {
@@ -478,12 +484,22 @@ function sliders() {
       if (stops.key === key) return;
       stops.key = key; stops.replaceChildren();
       for (const v of stops.at) {
-        const b = button(show(v), () => { at[m.name] = v; moved(); draw(); }), t = (v - m.from) / (m.to - m.from);
+        const b = button(show(v), () => move(m.name, v)), t = (v - m.from) / (m.to - m.from);
         b.style.left = `${t * 100}%`; b.title = `The answer changes at ${m.name} = ${show(v)}`; stops.append(b);
       }
     };
   }
 }
+/* What is given moves only as far as is supposed. */
+let halted = null;
+function move(name, v) {
+  const old = at[name], was = supposed();
+  at[name] = v;
+  halted = was && !supposed() ? name : null;
+  if (halted) at[name] = old;
+  moved(); draw();
+}
+const plainly = text => text.replace(/>=/g, "\u2265").replace(/<=/g, "\u2264").replace(/!=/g, "\u2260").replace(/-/g, "\u2212");
 const moved = () => { for (const r of $("sliders").children) r.show(); };
 
 /* The picture goes along with the case that is open. */
@@ -491,7 +507,7 @@ function into_case() {
   moved();
   if (!state.here) return;
   const facts = state.here.facts.map(f => f.text).filter(t => state.conditions.includes(t));
-  const fits = () => facts.every(holds) && state.suppose.every(holds);
+  const fits = () => facts.every(holds) && supposed();
   if (!facts.length || fits()) return;
   for (const r of state.view.moves) {
     /* rather a value inside the case than one at its edge */
@@ -536,7 +552,7 @@ function into_case() {
   svg.addEventListener("pointerleave", leave);
   const by = f => () => { view.w = clamp(view.w * f, 1e-3, 1e5); draw(); };
   $("zoom-in").onclick = by(1 / 1.5); $("zoom-out").onclick = by(1.5); $("zoom-back").onclick = () => { home(); draw(); };
-  const watch = new ResizeObserver(() => { draw(); fits(); }); watch.observe(plane);
+  const watch = new ResizeObserver(() => requestAnimationFrame(() => { draw(); fits(); })); watch.observe(plane);
 }
 
 /* ---- The rest of the controls ---- */

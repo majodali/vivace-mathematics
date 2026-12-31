@@ -808,6 +808,9 @@ sqrt(x + 1): -1.000 to 3.000
 1/(x^2 + 1): -5.000 to 5.000
 1/x + 1/(x - 2): -4.000 to -0.000, 0.000 to 2.000, 2.000 to 6.000
 sqrt(-1 - x^2): 
+b = 0 changes at a = 
+a b = 0 changes at a = 
+sqrt(a^2) = a changes at a = 0
 1 + 4a >= 0 changes at a = -0.25
 a^2 != 4 changes at a = -2, 2
 a b <= 1 changes at a = 0.5

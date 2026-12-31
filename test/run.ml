@@ -302,6 +302,9 @@ let page () =
   curve [ ("a", 1.) ] "1/x + 1/(x - 2)" (-4.) 6.;
   curve [] "sqrt(-1 - x^2)" (-2.) 2.;
   let changes env x text = Printf.printf "%s changes at %s = %s\n" text x (String.concat ", " (List.map (Printf.sprintf "%.6g") (Plane.changes env x (s text) (-5.) 5.))) in
+  changes [ ("b", 0.) ] "a" "b = 0";
+  changes [ ("b", 0.) ] "a" "a b = 0";
+  changes [] "a" "sqrt(a^2) = a";
   changes [] "a" "1 + 4a >= 0"; changes [] "a" "a^2 != 4"; changes [ ("b", 2.) ] "a" "a b <= 1"; changes [] "a" "a^2 > 0"; changes [] "a" "3a = 1";
   title "The page: what a problem says of its picture";
   let view lines = match Plane.view [ ("a", Real) ] "x" lines with
