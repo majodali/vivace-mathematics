@@ -89,7 +89,7 @@ function line(e) {
   n.type = "button"; n.title = "Draw this line"; n.setAttribute("aria-label", `Line ${e.n}. Draw it`); n.dataset.n = e.n;
   n.onclick = () => { drawn = drawn === e.n ? "question" : e.n; draw(); };
   if (e.statement.text === "none" || e.statement.text === "always") {
-    m.append(el("span", "word", e.statement.text === "none" ? `no ${state.x} at all` : `every ${state.x}`)); n.disabled = true;
+    m.append(set(el("span", "word"), e.statement.text === "none" ? `no ${unknown()} at all` : `every ${unknown()}`)); n.disabled = true;
   } else set(m, e.statement.html);
   row.append(n, m);
   const why = el("p", "why");
@@ -172,7 +172,7 @@ function answer() {
   for (const c of found.cells) {
     const row = el("div", c.when ? "cell" : "cell alone"), is = el("div", "is");
     if (c.when) { row.append(set(el("div", "if"), "when " + c.when.html)); row.dataset.when = c.when.text; }
-    if (!c.found.length) is.append(el("span", "none", `no real ${state.x}`));
+    if (!c.found.length) is.append(set(el("span", "none"), `no real ${unknown()}`));
     for (const f of c.found) is.append(set(el("span", f.where ? "every" : ""), f.html));
     row.append(is); box.append(row);
   }
@@ -257,7 +257,7 @@ function offer(o, p) {
   if (p.came === "refused") { b.classList.add("no"); set(gives, `<span class="needs">First split on ${p.split.html}: ${p.why}</span>`); }
   else if (p.cases) set(gives, `<span class="needs">into the case ${p.cases[0].html} and the case ${p.cases[1].html}</span>`);
   else if (p.gives) {
-    if (p.gives.text === "none" || p.gives.text === "always") gives.append(el("span", "needs", p.gives.text === "none" ? `no ${state.x} at all` : `true for every ${state.x}`));
+    if (p.gives.text === "none" || p.gives.text === "always") gives.append(set(el("span", "needs"), p.gives.text === "none" ? `no ${unknown()} at all` : `true for every ${unknown()}`));
     else set(gives, p.gives.html);
     if (p.adds) gives.append(el("small", "", "may add solutions, so each is tried at the end"));
   } else if (p.came === "unknown") gives.append(el("small", "", "this takes longer to work out"));
@@ -435,7 +435,7 @@ function here(found, outside, n, mine) {
   else {
     const { cell } = found;
     if (cell.when) say(`<span class="if">In the case ${cell.when.html}:</span> `);
-    say(cell.found.length ? cell.found.map(f => f.html).join(", ") : `no real ${state.x}`);
+    say(cell.found.length ? cell.found.map(f => f.html).join(", ") : `no real ${unknown()}`);
     if (outside.length) {
       box.append(el("span", "if", outside.length === 1 ? ". One lies outside the picture" : `. ${outside.length} lie outside the picture`),
         button("Show", () => { fit(outside); draw(); }));
@@ -499,6 +499,7 @@ function move(name, v) {
   if (halted) at[name] = old;
   moved(); draw();
 }
+const unknown = () => state.events[0].x.html;
 const plainly = text => text.replace(/>=/g, "\u2265").replace(/<=/g, "\u2264").replace(/!=/g, "\u2260").replace(/-/g, "\u2212");
 const moved = () => { for (const r of $("sliders").children) r.show(); };
 

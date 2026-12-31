@@ -139,3 +139,13 @@ twice as much written ([trials/operations-1](../trials/operations-1/README.md)).
 
 *Run the same day. The first two hold, and the third does not: 2.6 times as much. As agreed
 beforehand, the page goes ahead and the text form for agents stops there.*
+
+## M22. The page is started, with what the trial left open
+
+"Start the page": step 3 of [operations.md](operations.md#order), and with it the four things that the
+trial left open, since people would meet them too.
+
+*Three of the four are mended.* The fourth is how `on 3: add x^2; swap sides` is read. The number goes with
+the first operation alone, as before, and the help says so. On the page the question does not come up.
+
+*Not in the page, though the charter had it there:* functions that a problem defines for itself.

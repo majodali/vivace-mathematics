@@ -99,10 +99,10 @@ Run 2026-12-30, with the set-up and the limits unchanged.
 |---|---|---|
 | **The tool crashed** on `on 3: split on ...` and `on 2: try ...`. The author had taken that line to be out of reach | One small, twice. One large, once | Mended: it says that a split or a try is for the whole case |
 | **A split was offered that did not help,** `a <= -3` where `a <= -2` settles it | One small, both large | Mended: what a root equals is asked about first |
-| Squaring both sides in problem 8 gave "always", with a step before it that may have added values. It says to undo and split first, and **not on what** | All four | Open |
-| An operation that changes nothing, such as `expand` where all is expanded, is refused, and **the rest of the line is dropped** | Both small, one large | Open |
-| Known values are not put into answers: `x = -sqrt(a + 4)` when `a = 0`, where -2 is meant | Named by both large | Open |
-| `on 3: add x^2; swap sides` swapped every equation, where only the third was meant | One small | Open |
+| Squaring both sides in problem 8 gave "always", with a step before it that may have added values. It says to undo and split first, and **not on what** | All four | Mended with the page: it names the split |
+| An operation that changes nothing, such as `expand` where all is expanded, is refused, and **the rest of the line is dropped** | Both small, one large | Mended with the page: it is left out, and the line goes on |
+| Known values are not put into answers: `x = -sqrt(a + 4)` when `a = 0`, where -2 is meant | Named by both large | Mended with the page |
+| `on 3: add x^2; swap sides` swapped every equation, where only the third was meant | One small | As before, and the help says so |
 
 Both mends are in the tests. On 100 random problems the mended tool leaves 6 open and the old one 7, and
 all 94 answers agree with SymPy.

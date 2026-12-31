@@ -56,13 +56,17 @@ let offers (s : Session.t) pick : Operation.t list =
       let is_open a = Check.value_of x a = None in
       match pick with
       | None ->
-          let general = Operation.[ Solve; Factors_to_0; Take_roots ] in
+          (* with the unknown on both sides, as in x^2 = x + a, a root leads round in a circle *)
+          let round = List.exists (function
+              | Apply ("equal", [ l; r ]) -> mentions x l && mentions x r && (is_square l || is_square r) | _ -> false) (List.filter is_open all) in
+          let general = Operation.[ Solve; Factors_to_0 ] @ (if round then [] else [ Operation.Take_roots ]) in
           let rooted = List.exists (fun a -> List.exists (fun o -> match o with Apply ("sqrt", [ u ]) -> mentions x u | _ -> false)
               (match a with Apply ("equal", [ l; r ]) -> [ l; r ] | _ -> [])) (List.filter is_open all) in
           general
           @ List.concat_map (sign_of_line x case.facts) (List.filter is_open all)
           @ (if rooted then [ Operation.Square ] else [])
-          @ Operation.[ Clear_fractions; Collect; Factor; Complete_the_square; Expand; Swap ]
+          @ Operation.[ Clear_fractions; Collect; Factor; Complete_the_square; Expand ]
+          @ (if round then [ Operation.Take_roots ] else []) @ [ Operation.Swap ]
       | Some (k, path) -> (
           match List.nth_opt all k with
           | Some (Apply ("equal", [ l; r ]) as a) when path <> [] && List.hd path < 2 ->

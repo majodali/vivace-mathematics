@@ -782,6 +782,9 @@ a = 0 and x > 1
 0.1 is 2a x: subtract 2a x, divide by 2a x, swap sides
 0.1.0.1 is a: divide by a, split on a = 0, split on a >= 0
 0.7 is nothing: 
+x^2 = a + 1: solve, set factors to 0, take square roots, clear fractions, collect, factor, complete the square, expand, swap sides
+x^2 = x + a: solve, set factors to 0, clear fractions, collect, factor, complete the square, expand, take square roots, swap sides
+sqrt(x + a) = x: solve, set factors to 0, take square roots, split on x >= 0, square both sides, clear fractions, collect, factor, complete the square, expand, swap sides
 ok     each of the 18 places leads to the part that is shown there
 
 === The page: trying an operation changes nothing

@@ -349,6 +349,11 @@ working. Notation is always shown.
 - What moves is a given or an unknown, kept within its conditions. Views that share it
   move together.
 
+**Built so far:** curves in the plane, for a problem with one unknown. Of `views:` the tool reads
+`plane:` with the curves and the range, `marks: the solutions`, and `moves:`. Any other view is
+refused with the reason, and the problem can still be solved. Without `views:` it draws both sides of
+the equation from -5 to 5, and every given moves over the same range.
+
 ### Figures
 
 - **What is given and what is made look different,** and a construction can be stepped

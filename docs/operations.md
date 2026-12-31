@@ -1,7 +1,7 @@
 # Finding a solution by operations
 
-> Proposed 2026-12-30, from the maintainer's suggestion (M19). Step 1 of the
-> [order](#order) is built (M20), and [below](#what-is-built) is what it does. The rest is a plan.
+> Proposed 2026-12-30, from the maintainer's suggestion (M19). Two parts are built: the
+> [engine, as text](#what-is-built) (M20), and [the page](#the-page) (M22). The rest is a plan.
 
 ## The idea
 
@@ -115,11 +115,12 @@ and conditions on them. Sums, products, fractions, whole powers and square roots
 | `solve` | Where the unknown stands once, times a number |
 | `use a = 0` | Puts in a value that is known here |
 | `split on C` | Two cases: C, and not C |
-| `on 2: OPERATION` | On one of several joined by `or`. Without it, an operation is done on all that are not solved. A split or a try is for the whole case |
+| `on 2: OPERATION` | On one of several joined by `or`, for that one operation. Without it, an operation is done on all that are not solved. A split or a try is for the whole case |
 | `try E`, `undo` | |
 
 The tool does four things unasked: it puts in a value when a case gives one, drops what cannot be,
-tries each solution where one may be false, and moves on to the next case. It says each time.
+tries each solution where one may be false, and moves on to the next case. It says each time. An
+operation that changes nothing is left out, and the rest of the line goes on.
 
 **To run it:** `dune build`, then `dune exec vivace-math -- help`. `solve FILE` is for typing.
 `new`, `do` and `show` keep the work in a file, for agents, who come back once per command.
@@ -136,18 +137,21 @@ tries each solution where one may be false, and moves on to the next case. It sa
 3. When every case is closed, the whole working is checked again from the question, and only then
    does the tool write "proved".
 
-The checker rests on six files, about 790 lines, with nothing from outside. **One thing is shared:**
+The checker rests on six files, about 820 lines, with nothing from outside. **One thing is shared:**
 the operations and the checker use the same arithmetic of polynomials, so a mistake there could
 pass both. The random tests are there for that. They work the values out by other code.
 
 ### How it was tested
 
-| Test | Result on 2026-12-30 |
+| Test | Result |
 |---|---|
-| The two example problems, by operations | The same answers as in their files, at every value tried |
-| 200 random problems, by a small program that takes any operation that works and any split offered. Its answers compared with SymPy at 14 values of `a` | 187 solved, no difference at 2,618 places. 13 left unsolved |
-| 6,000 rounds of random facts and steps given to the checker, many of them wrong. What it accepted was tried at 625 exact points | 1,007 statements and 4,528 steps accepted, none wrong |
-| Four mistakes put into copies of the operations on purpose | All four refused by the checker |
+| Ten example problems, by operations | The same answers as in their files, at every value tried |
+| 150 random problems, by a small program that takes any operation that works and any split offered. Its answers compared with SymPy at 14 values of `a` | 141 solved, no difference at 1,974 places. 9 left unsolved |
+| 8,000 rounds of random facts and steps given to the checker, many of them wrong. What it accepted was tried at 625 exact points | 1,349 statements and 5,939 steps accepted, none wrong |
+| Six mistakes put into copies of the operations on purpose | All six refused by the checker |
+
+The figures are of 2026-12-31, after the changes that came with the page. The first tests, a day before,
+were as large and found nothing wrong either.
 
 The first, and a short form of the third, run with `dune test`. The comparison with SymPy is run by
 hand ([compare.py](../test/compare.py)).
@@ -163,13 +167,14 @@ have tests of their own:
 
 - **Inequalities, several unknowns, sizes without sign, other roots.** They are refused with the reason.
 - **A root equal to a line,** as in `sqrt(x + 4) = 2x + a`, is hard when it is squared at once: the
-  conditions end in roots inside roots, which the search cannot settle. All 13 unsolved problems were
-  of this kind. The case stays open and nothing is claimed. Splitting first on where the line is below
-  0 avoids it in the ones worked by hand. The tool does not suggest that yet.
+  conditions end in roots inside roots, which the search cannot settle. The case stays open and nothing
+  is claimed. Splitting first on where the line is below 0 avoids it, and that split is offered now,
+  both before squaring and after it has led nowhere.
+- **A root over a fraction with the unknown under it,** as in `sqrt(1/x) = 2`. It cannot be squared yet.
 - **Work is limited.** Each question gets a fixed amount of it, counted and not timed, so the answer
-  is the same on every machine. The slowest of the 200 problems took 10 seconds, over many operations.
+  is the same on every machine. The slowest of the 150 problems took 1.8 seconds, over many operations.
 - **Steps that may lose solutions.** Operations never make one: they ask for a split instead.
-- Large numbers are refused, never rounded.
+- Large numbers are refused, never rounded: from 2,147,483,647 in a statement, and from 2^53 on the way.
 
 ### Chosen while building, open to correction
 
@@ -183,6 +188,63 @@ have tests of their own:
 5. **OCaml 4.14 and dune 3.14,** which are what could be installed here. The other Vivace projects use
    5.3, and nothing here should stand in the way of that.
 
+## The page
+
+One file, `web/vivace-math.html`, of about 350 KB. It holds the engine, turned into JavaScript, and its
+fonts. Nothing is sent anywhere, and nothing has to be served: it opens from disk.
+
+**To build it:** `dune build`, where js_of_ocaml is installed. It comes out as
+`_build/default/web/vivace-math.html`. Without js_of_ocaml everything but the page is built.
+
+| What one can do | |
+|---|---|
+| **Point at a part** of the open line | It is marked, and what can be done with it is offered. Again takes in more. The arrow keys do the same |
+| **Choose an operation** | Each is offered with what would come of it. Where it needs a split first, that is what is offered. What is not possible is listed apart, with the reason |
+| **Type an operation** | The same as in the terminal, several at once too |
+| **Go back** | Undo, or go back to before any operation |
+| **See the curves** | Of the question, of the open line, or of any line by its number. Solutions found are marked |
+| **Move what is given** | The slider stops at the values where the answer changes, and keeps within what is supposed. It follows the case that is open |
+| **Ask a question of one's own** | One equation, and what is supposed. A whole problem or work file can be pasted in |
+| **Copy it as text** | A work file that the terminal reads |
+
+**The page adds no mathematics.** What is offered, tried, refused and proved comes from the engine that
+the terminal uses. The pictures are worked out with rounded numbers. They prove nothing, and the page
+says so.
+
+### How the page was tested
+
+| Test | Result on 2026-12-31 |
+|---|---|
+| A browser solves the ten problems on the page, by typing. The answers are compared with the terminal's for the same work ([page.js](../test/page.js)) | The same |
+| The same test points, chooses and undoes, by mouse and by keyboard, and asks its own questions, wrong ones too. It opens the page from 360 to 1600 wide, light and dark | As expected |
+| About 2,700 presses at random on whatever was offered, and the working compared with the terminal's | No difference. Nothing was offered and then refused |
+| The random tests above, run as JavaScript and as a native program | The same output |
+
+This was in Chromium alone. **Firefox and Safari have not been tried,** nor a screen reader. The
+notation is MathML, which both draw, though it may look different there.
+
+### What the page does not do
+
+- Only curves in the plane are drawn.
+- **Functions that a problem defines for itself** (the first of
+  [defined-here.math](../examples/defined-here.math)) were planned for this increment and are left for
+  the next one that needs them. The engine cannot read them yet.
+- Two people cannot work on one problem together, and nothing is kept but the last working, in the
+  browser.
+
+### Chosen for the page, open to correction
+
+1. **One file and no server.** It makes the page easy to pass on. Each change means a new file.
+2. **MathML with the STIX fonts,** and no library for typesetting.
+3. **The best guess comes first, and no more advice is given.** The page does not say which operation
+   leads to the answer.
+4. **Each operation is shown with its result** before it is chosen. That helps to choose. It also takes away
+   some of the thinking, which matters if the page is to teach.
+5. **The sliders follow the case that is open,** so a value one has chosen can move.
+6. **It starts at values where the two sides meet as often as possible,** so that there is something to see.
+7. **It opens on the quadratic, partly solved,** to show what a working looks like.
+8. **The solutions are shown as rounded numbers in the picture,** and exactly in the answer.
+
 ## Order
 
 1. **Algebra in one unknown, as text.** Built.
@@ -191,8 +253,8 @@ have tests of their own:
    the free agents, where at most twice was the limit
    ([result](../trials/operations-1/README.md#result)).
 3. **The page for people:** the same engine, typeset, with parts to pick and operations offered
-   for each, and the curve beside it.
-4. Then geometry.
+   for each, and the curve beside it. Built (M22, [above](#the-page)).
+4. Then geometry. Not started, and not yet ruled on.
 
 The page is an aim in itself (M19). The text form for agents stays as it is and gets no more work for
 their sake, until proposed steps or harder problems give a reason to.
@@ -216,6 +278,5 @@ rests on yet, since nothing in step 1 cites anything.
 **Proposed steps.** Someone writes the next statement, and the tool tries to show that it follows.
 The checker can do that today for a statement close to the last one: it is how it checks the
 operations, and its search has a fixed budget already. Further apart, it needs to search for the
-steps between as well. The
-tool would answer in one of three ways: it follows, here is a value where it fails, or not settled
+steps between as well. The tool would answer in one of three ways: it follows, here is a value where it fails, or not settled
 within the budget. The last says nothing against the step.

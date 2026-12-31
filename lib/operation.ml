@@ -38,7 +38,7 @@ square both sides          may add solutions, so each is tried at the end
 solve                      where the unknown stands only once, times a number
 use a = 0                  put in a value that is known here
 split on C                 into the case where C holds, and the case where it does not
-on 2: OPERATION            on the second of several joined by `or`
+on 2: OPERATION            on the second of several joined by `or`, for this operation alone
 try E                      whether that value answers the question. Changes nothing
 undo                       take back the last operation
 Send several at once with ; between them.|}

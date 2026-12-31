@@ -18,6 +18,9 @@ Read `docs/status.md` first, then `docs/charter.md` and `docs/model.md`.
   that says where it came from.
 - `dune build` and `dune test` before each commit. After a change in output that
   is meant, read the difference and then update `test/run.expected`.
+- After a change to the page or the engine, `node test/page.js` too. It needs js_of_ocaml for the build
+  (`docs/status.md`, Notes), and a look at the page itself, on a phone's width as well.
+- The page adds no mathematics: what it offers and says comes from `lib/`.
 - What the checker relies on (`q`, `expr`, `poly`, `signs`, `problem`, `check` in
   `lib/`) stays small. A change there needs the random tests run at length
   (`test/soak.ml`), and `test/compare.py`.

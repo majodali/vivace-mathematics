@@ -258,6 +258,8 @@ let page () =
         text part ^ ": " ^ String.concat ", " (List.map text l)
     | _ -> "?" in
   List.iter (fun at -> print_endline (at ^ " is " ^ texts w (Some at))) [ "0.0"; "0.0.0"; "0.0.0.1"; "0.0.0.1.1"; "0.0.1"; "0.0.1.0"; "0.1"; "0.1.0.1"; "0.7" ];
+  let in_all text = let w = equation text in print_endline (text ^ ": " ^ String.concat ", " (List.map Operation.show (Offer.offers w.session None))) in
+  in_all "x^2 = a + 1"; in_all "x^2 = x + a"; in_all "sqrt(x + a) = x";
   (* every part shown is the part it says it is *)
   let _, now = Session.current (Option.get (Session.open_case w.session.root)) in
   let html = Mathml.show ~at:"0" now in

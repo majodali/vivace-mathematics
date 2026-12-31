@@ -1,13 +1,14 @@
 # Examples
 
 Twelve files, chosen to pull the core model ([docs/model.md](../docs/model.md)) in
-different directions. The text is a **sketched** written view of the model, and
-nothing reads it yet.
+different directions, and one of equations for the page. The text is a **sketched** written view
+of the model. The prototype reads the three files of algebra marked below, and none of the others yet.
 
 | Example | Branch | What it tests |
 |---|---|---|
-| [quadratic.math](quadratic.math) | Algebra | Cases on a parameter; where an expression is defined |
-| [two-equations.math](two-equations.math) | Algebra | Steps that add or lose solutions |
+| [quadratic.math](quadratic.math) | Algebra, read | Cases on a parameter; where an expression is defined |
+| [two-equations.math](two-equations.math) | Algebra, read | Steps that add or lose solutions |
+| [equations.math](equations.math) | Algebra, read | Seven equations whose answer changes with what is given, each with a trap |
 | [open-box.math](open-box.math) | Calculus, geometry | The best value; two workings of different strength; linked 2D and 3D views |
 | [area-between.math](area-between.math) | Calculus | An exact value; true against worked out; cited results |
 | [semicircle.math](semicircle.math) | Geometry | Points without coordinates; choosing axes; a figure that moves |
@@ -21,7 +22,7 @@ nothing reads it yet.
 
 `bridges.math` was added to the eight first proposed because graph diagrams were asked
 for (M6). `two-triangles.math` and `constructions.math` came with geometry (M14), and
-`defined-here.math` with M10.
+`defined-here.math` with M10. `equations.math` came with the page (M22).
 
 ## The parts of a file
 
@@ -41,9 +42,10 @@ for (M6). `two-triangles.math` and `constructions.math` came with geometry (M14)
 ## Checked so far
 
 The answers, the values and identities in the working, and the reasons under
-`refused:` were checked with SymPy, Z3 and small programs on 2026-12-30. The wording
+`refused:` were checked with SymPy, Z3 and small programs on 2026-12-30, and those of `equations.math`
+with Z3 on 2026-12-31, for every value of what is given. The wording
 of the steps, and what `support:` expects, were checked by reading only.
 
-`dune test` also runs `quadratic.math` and `two-equations.math` through the prototype. It finds the same
+`dune test` also runs the three files of algebra through the prototype. It finds the same
 answers by operations. Its checker accepts the working in the files, but for the one with a `may lose`
 step, which it does not handle yet. The other files need words that the prototype does not have.

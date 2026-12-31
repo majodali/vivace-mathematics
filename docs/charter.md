@@ -92,7 +92,7 @@ included, and a short review. Only the next one is planned in detail.
 | 1 | A trial with agents, before the prototype | 0 | §7 |
 | 2a | **Algebra by operations, as text.** Typed expressions, read and printed; where each is defined; cases; steps that are checked. Built (M20) | 1 | Quadratic; Two equations |
 | 2b | **A small trial** of operations with agents ([operations.md](operations.md#order)) | 2a | Three limits (M21). Run: two hold and one does not ([result](../trials/operations-1/README.md#result)) |
-| 2c | **The first page,** with typeset notation, operations to pick, and curves | 2a | The same, and the first of Defined here |
+| 2c | **The first page,** with typeset notation, operations to pick, and curves. Built (M22) | 2a | The same, and seven more ([equations.math](../examples/equations.math)). The first of Defined here is left for later |
 | 3 | **Finite things.** Sets and graphs, settled by going through every case; region and graph diagrams | 2c | Sets; Bridges |
 | 4 | **Calculus of one variable.** Slopes, areas, largest and smallest; results that are cited, then reused | 2c | Open box; Area |
 | 5a | **Geometry: figures and measures.** Points, lines, circles, distances, angles; figures whose parts move | 2c | Semicircle; Two triangles |
