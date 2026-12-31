@@ -57,6 +57,12 @@ let sessions () =
     [ "square both sides"; "undo; split on a - 2x >= 0" ];
   session "A dropped alternative with a root in it" (equation "sqrt(3x) = 2x - 2")
     [ "split on 2x - 2 >= 0; square both sides; collect; complete the square; take square roots; solve" ];
+  session "Fractions that are squared" (equation "(x/(x - a) + a/(x + a))^2 = 1") [ "clear fractions" ];
+  session "The unknown first in a factor, and a root taken at once" (equation "x^3 = a x")
+    [ "collect; factor; set factors to 0; split on a >= 0; take square roots" ];
+  session "A root of a fraction" (equation ~given:"let a, b be real numbers;suppose a > 0" "a x^2 = b") [ "divide by a; split on b >= 0; take square roots" ];
+  session "What stands under a line under a root" (equation "sqrt(1/x) = 2") [ "square both sides; clear fractions; solve" ];
+  session "A root that is what the other side is, or its opposite" (equation "sqrt(4x^2 - 4a x + a^2) = a - 2x") [ "expand; add 1" ];
   session "Small mistakes in typing" (equation "x^2 = 4")
     [ "devide by 2"; "add"; "add b"; "add 1/2x"; "split on x"; "split on x = 1 or x = 2"; "divide by 0"; "take square roots" ]
 
@@ -153,8 +159,11 @@ let case t = Option.map (fun c -> s (String.sub c 0 (String.length c - 1))) (Ope
 
 let rec cells = function
   | [] -> []
-  | T (l, inside) :: r when case l <> None -> (Option.get (case l), List.filter_map (function T ("none", _) -> None | T (l, _) -> Some (s l)) inside) :: cells r
-  | l -> [ (true_, List.filter_map (function T ("none", _) -> None | T (l, _) -> Some (s l)) l) ]
+  | T (l, inside) :: r when case l <> None -> (Option.get (case l), List.filter_map found inside) :: cells r
+  | l -> [ (true_, List.filter_map found l) ]
+(* What x has to meet. *)
+and found (T (l, _)) = match l, Operation.after "every real x where " l with
+  | "none", _ -> None | "every real x", _ -> Some true_ | _, Some w -> Some (s w) | _ -> Some (s l)
 
 let rec working l : Problem.working =
   match l with
@@ -169,16 +178,21 @@ let rec working l : Problem.working =
 
 let show_cells l = String.concat "; " (List.map (fun (c, v) -> Text.show c ^ ": " ^ if v = [] then "none" else String.concat ", " (List.map Text.show v)) l)
 let from_answer (Problem.Solutions l) =
-  List.map (fun (c, found) -> (c, List.map (function [ Problem.Is (x, v) ] -> equal (Name x) v | _ -> assert false) found)) l
+  List.map (fun (c, found) -> (c, List.map (function [ Problem.Is (x, v) ] -> equal (Name x) v | [ Any { where; _ } ] -> where | _ -> assert false) found)) l
 
-(* The same solutions, at each value of a that keeps the roots exact. *)
-let same_answers one two =
+(* The same solutions, at each value of what is given that keeps the roots exact: an x
+   is in both or in neither. It is tried for many x and for every value found. *)
+let same_answers names one two =
+  let envs = List.fold_left (fun envs n -> List.concat_map (fun env -> List.map (fun v -> (n, v) :: env) Exact.points) envs) [ [] ] names in
   let tried = ref 0 in
-  let ok = List.for_all (fun a ->
-      let env = [ ("a", a) ] in
-      let at cells = List.concat_map (fun (c, v) -> if Exact.truth env c then List.map (function Apply (_, [ _; v ]) -> Exact.value env v | _ -> assert false) v else []) cells
-                     |> List.sort_uniq Q.compare in
-      match at one = at two with b -> incr tried; b | exception Exact.Skip -> true) Exact.points in
+  let ok = List.for_all (fun env ->
+      let here cells = List.concat_map (fun (c, v) -> if Exact.truth env c then v else []) cells in
+      match
+        let one = here one and two = here two in
+        let values = List.filter_map (function Apply ("equal", [ Name "x"; v ]) -> Some (Exact.value env v) | _ -> None) (one @ two) in
+        List.for_all (fun x ->
+            let within = List.exists (Exact.truth (("x", x) :: env)) in within one = within two) (values @ Exact.points)
+      with b -> incr tried; b | exception Exact.Skip -> true) envs in
   (ok, !tried)
 
 let example_files () =
@@ -193,16 +207,26 @@ let example_files () =
     let found = from_answer (fst (Check.working p (Session.whole w.session))) in
     Printf.printf "%s, %d. The file's answer: %s\n" file number (show_cells written);
     expect "the operations go through, and every case is closed" (done_ && Session.open_case w.session.root = None);
-    let ok, n = same_answers written found in
-    expect (Printf.sprintf "the same answer as by operations, at %d values of a" n) ok;
+    let givens = List.map fst (Page.givens w) in
+    let at n = if givens = [] then "" else Printf.sprintf ", at %d values of what is given" n in
+    let ok, n = same_answers givens written found in
+    expect ("the same answer as by operations" ^ at n) ok;
+    if File.find "working" ps <> None then
     match Check.working p (match part "working" with T (l, _) :: _ as all when case l <> None -> Start (snd (Check.unknown p)) :: working all | l -> working l) with
     | answer, _ ->
-        let ok, n = same_answers written (from_answer answer) in
-        expect (Printf.sprintf "the file's own working is right, and gives that answer, at %d values of a" n) ok
+        let ok, n = same_answers givens written (from_answer answer) in
+        expect ("the file's own working is right, and gives that answer" ^ at n) ok
     | exception Check.Wrong why -> Printf.printf "note   the file's own working is not accepted yet: %s\n" why in
   solved "quadratic.math" 1 "split on a = 0; solve; complete the square; split on a <= 1; take square roots; solve";
   solved "two-equations.math" 1 "square both sides; collect; factor; set factors to 0; solve";
   solved "two-equations.math" 2 "collect; factor; set factors to 0; solve";
+  solved "equations.math" 1 "split on a = 1; split on b = 0; solve";
+  solved "equations.math" 2 "collect; factor; set factors to 0; split on a >= 0; take square roots";
+  solved "equations.math" 3 "split on x >= 0; square both sides; collect; complete the square; split on 1 + 4a >= 0; take square roots; solve; split on a <= 0";
+  solved "equations.math" 4 "clear fractions; collect; split on a = 0; solve; complete the square; take square roots; solve";
+  solved "equations.math" 5 "clear fractions; collect; split on a >= -4; take square roots; split on a = 0";
+  solved "equations.math" 6 "clear fractions; collect; split on a = 0; solve";
+  solved "equations.math" 7 "split on a - 2x >= 0";
   title "What the example files say must be refused";
   let quadratic = [ s "a x^2 + 2x + 1 = 0" ] and v = Text.value names in
   let verdict facts asked x = match Check.solution "x" facts asked true (v x) with
@@ -217,10 +241,89 @@ let example_files () =
   shown "x = -2 for sqrt(x + 6) = x" (verdict [] rooted "-2") "fails: sqrt(x + 6) = x";
   shown "x = 0 for x^2 = 3x, which was left out" (verdict [] [ s "x^2 = 3x" ] "0") "kept"
 
+(* {1 The page}
+
+   What it is given to show. How it looks is tested in a browser (test/page.js). *)
+
+let page () =
+  title "The page: how mathematics is set";
+  let set text = print_endline (text ^ "\n  " ^ Mathml.show (s text)) in
+  List.iter set [ "a x^2 + 2x + 1 = 0"; "x = (-1 - sqrt(1 - a))/a"; "(x - 1/2)^2 != a/4"; "2*3 <= x"; "a = 0 and x > 1" ];
+  print_endline ("  " ^ Mathml.message names ("this needs " ^ Text.said (s "x - 2 != 0") ^ ", <b> & so"));
+  title "The page: the parts that can be pointed at";
+  let w = equation "x^2/(x - a) + sqrt(x + 1) = 2a x" in
+  let texts w at = match Page.offers w at with
+    | O [ ("part", part); ("offers", L l) ] ->
+        let text = function Page.O (("text", S t) :: _) | O (_ :: ("text", S t) :: _) -> t | _ -> "nothing" in
+        text part ^ ": " ^ String.concat ", " (List.map text l)
+    | _ -> "?" in
+  List.iter (fun at -> print_endline (at ^ " is " ^ texts w (Some at))) [ "0.0"; "0.0.0"; "0.0.0.1"; "0.0.0.1.1"; "0.0.1"; "0.0.1.0"; "0.1"; "0.1.0.1"; "0.7" ];
+  (* every part shown is the part it says it is *)
+  let _, now = Session.current (Option.get (Session.open_case w.session.root)) in
+  let html = Mathml.show ~at:"0" now in
+  let rec places from = match String.index_from_opt html from '"' with
+    | None -> [] | Some i -> let j = String.index_from html (i + 1) '"' in String.sub html (i + 1) (j - i - 1) :: places (j + 1) in
+  let ok = List.for_all (fun at -> match Page.place at with
+      | Some (0, path) -> (match Offer.part now path with
+          | Some e ->
+              let whole = Mathml.show ~at e in
+              let n = String.length html and k = String.length whole in
+              let rec inside i = i + k <= n && (String.sub html i k = whole || inside (i + 1)) in inside 0
+          | None -> false)
+      | _ -> false) (places 0) in
+  expect (Printf.sprintf "each of the %d places leads to the part that is shown there" (List.length (places 0))) ok;
+  title "The page: trying an operation changes nothing";
+  let before = Work.to_text w and events = w.session.events in
+  let came = List.map (fun o -> Page.preview w o) [ "clear fractions"; "divide by a"; "split on a = 0"; "expand"; "nonsense" ] in
+  List.iter (function
+    | Page.O (("came", S c) :: r) ->
+        print_endline ("  " ^ c ^ (match List.assoc_opt "gives" r, List.assoc_opt "split" r with
+          | Some (O (_ :: ("text", S t) :: _)), _ -> ": " ^ t | _, Some (O (_ :: ("text", S t) :: _)) -> ", split on " ^ t | _ -> ""))
+    | _ -> print_endline "  ?") came;
+  expect "the session is as it was" (Work.to_text w = before && w.session.events == events);
+  title "The page: what is found before every case is closed";
+  let w = equation "a x^2 + 2x + 1 = 0" in
+  let show () = Page.found w.session |> List.map (fun (c, l) -> Text.show c ^ ": " ^ string_of_int (List.length l)) |> String.concat "; " |> print_endline in
+  ignore (Work.perform w "split on a = 0; solve; complete the square; split on a <= 1"); show ();
+  ignore (Work.perform w "take square roots; solve"); show ();
+  Work.back w 3;
+  expect "going back to before the third operation leaves two" (Work.operations w = [ "split on a = 0"; "solve" ]);
+  title "The page: curves";
+  let curve env text lo hi =
+    let c = Plane.curve env "x" (Text.value names text) lo hi in
+    let ends r = Printf.sprintf "%.3f to %.3f" (fst (List.hd r)) (fst (List.nth r (List.length r - 1))) in
+    Printf.printf "%s: %s%s\n" text (String.concat ", " (List.map ends c.runs))
+      (String.concat "" (List.map (fun (x, y) -> Printf.sprintf ". A hole at (%.3f, %.3f)" x y) c.holes)) in
+  curve [] "x^2" (-2.) 2.;
+  curve [] "sqrt(x + 1)" (-3.) 3.;
+  curve [ ("a", 0.5) ] "1/(x - a)" (-2.) 2.;
+  curve [] "(x^2 - 4)/(x - 2)" (-5.) 5.;
+  curve [] "1/(x^2 + 1)" (-5.) 5.;
+  curve [ ("a", 1.) ] "1/x + 1/(x - 2)" (-4.) 6.;
+  curve [] "sqrt(-1 - x^2)" (-2.) 2.;
+  let changes env x text = Printf.printf "%s changes at %s = %s\n" text x (String.concat ", " (List.map (Printf.sprintf "%.6g") (Plane.changes env x (s text) (-5.) 5.))) in
+  changes [] "a" "1 + 4a >= 0"; changes [] "a" "a^2 != 4"; changes [ ("b", 2.) ] "a" "a b <= 1"; changes [] "a" "a^2 > 0"; changes [] "a" "3a = 1";
+  title "The page: what a problem says of its picture";
+  let view lines = match Plane.view [ ("a", Real) ] "x" lines with
+    | None -> print_endline "nothing"
+    | Some v -> Printf.printf "%s, from %g to %g%s\n" (String.concat " and " (List.map Text.show v.curves)) v.from v.upto
+                  (String.concat "" (List.map (fun (n, a, b) -> Printf.sprintf ", %s from %g to %g" n a b) v.moves))
+    | exception File.Refused why -> print_endline ("refused: " ^ why) in
+  view [ "plane: sqrt(x + a) and x, against x, for x from -8 to 1/2"; "marks: the solutions"; "moves: a from -2 to 2" ];
+  view [ "plane: a x against a, for a from 0 to 1" ];
+  view [ "plane: x against x, for x from -1 to 1"; "moves: b from 0 to 1" ];
+  view [ "space: x" ];
+  title "The page: a question of one's own";
+  print_string (Page.question ~x:"x" ~suppose:[ "k > 0" ] "k x^2 = sqrt(m)");
+  let own text = match Page.open_ (Page.question ~x:"x" ~suppose:[] text) 1 with
+    | _ -> print_endline (text ^ ": read") | exception (Text.Refused why | File.Refused why | Check.Wrong why) -> print_endline ("refused: " ^ why) in
+  List.iter own [ "a x = 1"; "ax = 1"; "x^2 + 1"; "3 = 4"; "1/2x = 3" ]
+
 let () =
   sessions ();
   refusals ();
   checker ();
   example_files ();
+  page ();
   Printf.printf "\n%s\n" (if !failed = 0 then "all as expected" else Printf.sprintf "%d WRONG" !failed);
   if !failed > 0 then exit 1

@@ -534,6 +534,97 @@ answer:
   x = sqrt(57)/8 + 11/8
 right, complete: proved
 
+=== Fractions that are squared
+
+(x/(x - a) + a/(x + a))^2 = 1
+let a be a real number
+find every real x where
+1   (x/(x - a) + a/(x + a))^2 = 1
+    this needs x - a != 0, which is added to the question
+    this needs x + a != 0, which is added to the question
+> clear fractions
+2   x^4 + 4a x^3 + 2a^2 x^2 - 4a^3 x + a^4 = x^4 - 2a^2 x^2 + a^4  same as 1, since x^4 - 2a^2 x^2 + a^4 != 0: multiplied by x^4 - 2a^2 x^2 + a^4
+
+=== The unknown first in a factor, and a root taken at once
+
+x^3 = a x
+let a be a real number
+find every real x where
+1   x^3 = a x
+> collect
+2   x^3 - a x = 0                                   same as 1
+> factor
+3   x (x^2 - a) = 0                                 same as 2
+> set factors to 0
+4   x = 0 or x^2 - a = 0                            same as 3
+> split on a >= 0
+  when a >= 0
+4     x = 0 or x^2 - a = 0                          again
+  > take square roots
+5     x = 0 or x = sqrt(a) or x = -sqrt(a)          same as 4, since a >= 0
+  when a < 0
+4     x = 0 or x^2 - a = 0                          again
+6     x = 0                                         same as 4: x^2 - a = 0 cannot be here
+
+answer:
+  when a >= 0:
+    x = 0
+    x = sqrt(a)
+    x = -sqrt(a)
+  when a < 0:
+    x = 0
+right, complete, covering: proved
+
+=== A root of a fraction
+
+a x^2 = b
+let a be a real number
+let b be a real number
+suppose a > 0
+find every real x where
+1   a x^2 = b
+> divide by a
+2   x^2 = b/a                                       same as 1, since a != 0
+> split on b >= 0
+  when b >= 0
+2     x^2 = b/a                                     again
+  > take square roots
+3     x = sqrt(a b)/a or x = -sqrt(a b)/a           same as 2, since b/a >= 0
+  when b < 0
+2     x^2 = b/a                                     again
+4     none                                          same as 2: a square is never below 0
+
+answer:
+  when b >= 0:
+    x = sqrt(a b)/a
+    x = -sqrt(a b)/a
+  when b < 0:
+    none
+right, complete, covering: proved
+
+=== What stands under a line under a root
+
+sqrt(1/x) = 2
+let a be a real number
+find every real x where
+1   sqrt(1/x) = 2
+    this needs x != 0, which is added to the question
+    this needs 1/x >= 0, which is added to the question
+> square both sides
+    refused: sqrt(1/x) is the root of a fraction with a letter under the line, and the checker cannot square that yet.
+    not done: clear fractions; solve
+
+=== A root that is what the other side is, or its opposite
+
+sqrt(4x^2 - 4a x + a^2) = a - 2x
+let a be a real number
+find every real x where
+1   sqrt(4x^2 - 4a x + a^2) = a - 2x
+> expand
+    that changes nothing, and is left out
+> add 1
+2   sqrt(4x^2 - 4a x + a^2) + 1 = a - 2x + 1        same as 1
+
 === Small mistakes in typing
 
 x^2 = 4
@@ -625,16 +716,37 @@ ok     a root nobody spoke of
 
 quadratic.math, 1. The file's answer: a = 0: x = -1/2; a <= 1 and a != 0: x = (-1 + sqrt(1 - a))/a, x = (-1 - sqrt(1 - a))/a; a > 1: none
 ok     the operations go through, and every case is closed
-ok     the same answer as by operations, at 13 values of a
-ok     the file's own working is right, and gives that answer, at 13 values of a
+ok     the same answer as by operations, at 13 values of what is given
+ok     the file's own working is right, and gives that answer, at 13 values of what is given
 two-equations.math, 1. The file's answer: true: x = 3
 ok     the operations go through, and every case is closed
-ok     the same answer as by operations, at 26 values of a
-ok     the file's own working is right, and gives that answer, at 26 values of a
+ok     the same answer as by operations
+ok     the file's own working is right, and gives that answer
 two-equations.math, 2. The file's answer: true: x = 0, x = 3
 ok     the operations go through, and every case is closed
-ok     the same answer as by operations, at 26 values of a
+ok     the same answer as by operations
 note   the file's own working is not accepted yet: x = 3 may lose solutions, and trying what was left out is not handled yet
+equations.math, 1. The file's answer: a != 1: x = -b/(a - 1); a = 1 and b = 0: true; a = 1 and b != 0: none
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 676 values of what is given
+equations.math, 2. The file's answer: a >= 0: x = 0, x = sqrt(a), x = -sqrt(a); a < 0: x = 0
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 17 values of what is given
+equations.math, 3. The file's answer: 1 + 4a >= 0 and a <= 0: x = 1/2 + sqrt(4a + 1)/2, x = 1/2 - sqrt(4a + 1)/2; a > 0: x = 1/2 + sqrt(4a + 1)/2; 1 + 4a < 0: none
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 17 values of what is given
+equations.math, 4. The file's answer: a = 0: x = 1; a != 0: x = (a + sqrt(a^2 + 1) + 1)/a, x = (a - sqrt(a^2 + 1) + 1)/a
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 4 values of what is given
+equations.math, 5. The file's answer: a = 0: x = -2; a >= -4 and a != 0: x = sqrt(a + 4), x = -sqrt(a + 4); a < -4: none
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 5 values of what is given
+equations.math, 6. The file's answer: a = 0: x != 0; a != 0: x = 0
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 26 values of what is given
+equations.math, 7. The file's answer: true: a - 2x >= 0
+ok     the operations go through, and every case is closed
+ok     the same answer as by operations, at 26 values of what is given
 
 === What the example files say must be refused
 
@@ -644,5 +756,83 @@ ok     the formula, for every a but 0: not settled: 1 - a >= 0
 ok     without its first case, the answer says nothing of a = 0
 ok     x = -2 for sqrt(x + 6) = x: fails: sqrt(x + 6) = x
 ok     x = 0 for x^2 = 3x, which was left out: kept
+
+=== The page: how mathematics is set
+
+a x^2 + 2x + 1 = 0
+  <mrow><mrow><mrow><mrow><mi>a</mi><mo>&#x2062;</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow><mn>2</mn><mo>&#x2062;</mo><mi>x</mi></mrow></mrow><mo>+</mo><mn>1</mn></mrow><mo>=</mo><mn>0</mn></mrow>
+x = (-1 - sqrt(1 - a))/a
+  <mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mrow><mo form="prefix">−</mo><mn>1</mn></mrow><mo>−</mo><msqrt><mrow><mn>1</mn><mo>−</mo><mi>a</mi></mrow></msqrt></mrow><mi>a</mi></mfrac></mrow>
+(x - 1/2)^2 != a/4
+  <mrow><msup><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>≠</mo><mfrac><mi>a</mi><mn>4</mn></mfrac></mrow>
+2*3 <= x
+  <mrow><mi>x</mi><mo>≥</mo><mrow><mn>2</mn><mo>⋅</mo><mn>3</mn></mrow></mrow>
+a = 0 and x > 1
+  <mrow><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><mspace width="0.5em"/><mtext>and</mtext><mspace width="0.5em"/><mrow><mi>x</mi><mo>&gt;</mo><mn>1</mn></mrow></mrow>
+  this needs <math><mrow><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow><mo>≠</mo><mn>0</mn></mrow></math>, &lt;b&gt; &amp; so
+
+=== The page: the parts that can be pointed at
+
+0.0 is x^2/(x - a) + sqrt(x + 1): subtract x^2/(x - a) + sqrt(x + 1), divide by x^2/(x - a) + sqrt(x + 1), swap sides
+0.0.0 is x^2/(x - a): subtract x^2/(x - a)
+0.0.0.1 is x - a: multiply by x - a
+0.0.0.1.1 is a: split on a = 0, split on a >= 0
+0.0.1 is sqrt(x + 1): subtract sqrt(x + 1)
+0.0.1.0 is x + 1: 
+0.1 is 2a x: subtract 2a x, divide by 2a x, swap sides
+0.1.0.1 is a: divide by a, split on a = 0, split on a >= 0
+0.7 is nothing: 
+ok     each of the 18 places leads to the part that is shown there
+
+=== The page: trying an operation changes nothing
+
+  done: x^2 + x sqrt(x + 1) - a sqrt(x + 1) = 2a x^2 - 2a^2 x
+  refused, split on a = 0
+  done
+  done: (a sqrt(x + 1) - x^2 - x sqrt(x + 1))/(a - x) = 2a x
+  refused
+ok     the session is as it was
+
+=== The page: what is found before every case is closed
+
+a = 0: 1
+a = 0: 1; a != 0 and a <= 1: 2; a > 1: 0
+ok     going back to before the third operation leaves two
+
+=== The page: curves
+
+x^2: -2.000 to 2.000
+sqrt(x + 1): -1.000 to 3.000
+1/(x - a): -2.000 to 0.500, 0.500 to 2.000
+(x^2 - 4)/(x - 2): -5.000 to 2.000, 2.000 to 5.000. A hole at (2.000, 4.000)
+1/(x^2 + 1): -5.000 to 5.000
+1/x + 1/(x - 2): -4.000 to -0.000, 0.000 to 2.000, 2.000 to 6.000
+sqrt(-1 - x^2): 
+1 + 4a >= 0 changes at a = -0.25
+a^2 != 4 changes at a = -2, 2
+a b <= 1 changes at a = 0.5
+a^2 > 0 changes at a = 0
+3a = 1 changes at a = 0.333333
+
+=== The page: what a problem says of its picture
+
+sqrt(x + a) and x, from -8 to 0.5, a from -2 to 2
+refused: views: plane: a x against a, for a from 0 to 1: write `against x, for x from A to B`
+refused: views: b is not given, so it cannot move
+refused: views: space: x: only `plane:` is drawn so far
+
+=== The page: a question of one's own
+
+problem: Your own question
+type: equation
+given:
+  let k, m be real numbers
+  suppose k > 0
+find: every real x where k x^2 = sqrt(m)
+a x = 1: read
+refused: ax is not declared. For a product, write a x
+refused: x^2 + 1: a comparison is wanted, as in x = 2, before the end
+3 = 4: read
+refused: 1/2x = 3: what follows the / may be under it or beside it. Write (1/2) times the rest, or put all that is under it in brackets
 
 all as expected

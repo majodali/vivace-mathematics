@@ -1,0 +1,38 @@
+; The page for people, as one file: _build/default/web/vivace-math.html
+; It is only built where js_of_ocaml is installed (README.md).
+
+(executable
+ (name engine)
+ (modules engine)
+ (modes byte)
+ (optional)
+ (libraries js_of_ocaml vivace_mathematics))
+
+; By hand and not by dune's own mode for it, which makes a file 15 times this size
+; outside of a release.
+
+(rule
+ (targets engine.js)
+ (deps engine.bc)
+ (enabled_if %{lib-available:js_of_ocaml})
+ (action
+  (run js_of_ocaml --opt 3 engine.bc -o engine.js)))
+
+(executable
+ (name bundle)
+ (modules bundle))
+
+(rule
+ (targets vivace-math.html)
+ (deps
+  page.html
+  style.css
+  page.js
+  engine.js
+  (glob_files fonts/*.woff2)
+  (glob_files ../examples/*.math))
+ (enabled_if %{lib-available:js_of_ocaml})
+ (action
+  (with-stdout-to
+   vivace-math.html
+   (run ./bundle.exe page.html))))

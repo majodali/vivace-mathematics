@@ -217,8 +217,8 @@ and sum terms =
 let write ?about f =
   if is_const f.den && Q.compare (to_const f.den) Q.one = 0 then to_expr ?about f.num
   else
-    let below_0 = is_const f.num && Q.sign (to_const f.num) < 0 in
-    if below_0 && M.cardinal f.den > 1 then O.(to_expr ?about (neg f.num) / to_expr ?about (neg f.den))   (* 1/(b - a) *)
+    let below_0 = M.cardinal f.num = 1 && M.for_all (fun _ q -> Q.sign q < 0) f.num in
+    if below_0 && is_const f.num && M.cardinal f.den > 1 then O.(to_expr ?about (neg f.num) / to_expr ?about (neg f.den))   (* 1/(b - a) *)
     else if below_0 then Expr.neg O.(to_expr ?about (neg f.num) / to_expr ?about f.den)                    (* -1/a *)
     else O.(to_expr ?about f.num / to_expr ?about f.den)
 

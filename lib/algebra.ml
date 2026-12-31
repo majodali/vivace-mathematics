@@ -189,7 +189,11 @@ let factor x (p : Poly.t) =
   else
     let c, p = common p in
     let parts = split p |> List.concat_map (fun p -> let c, p = common p in [ c; p ]) in
-    let letters = List.filter (fun p -> not (Poly.is_const p)) parts in
+    (* x^2 - a and not a - x^2 *)
+    let turned p =
+      let c = Poly.coefficients (Name x) p in
+      if Poly.M.for_all (fun _ q -> Q.sign q < 0) c.(Array.length c - 1) then Poly.neg p else p in
+    let letters = List.filter (fun p -> not (Poly.is_const p)) parts |> List.map turned in
     let whole = Poly.exact_div (Poly.mul c p) (List.fold_left Poly.mul Poly.one letters) |> Option.value ~default:c in
     let grouped = List.fold_left (fun acc p ->
         match List.partition (fun (q, _) -> Poly.equal p q) acc with

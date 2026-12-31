@@ -13,13 +13,14 @@ let wrong fmt = Printf.ksprintf (fun s -> raise (Wrong s)) fmt
 (* The most work spent on one question. *)
 let budget = 200_000
 
-(* The same is often asked again, so answers are kept. *)
+(* The same is often asked again, so answers are kept, with the work they took. That is
+   counted again each time, so that an answer never depends on what was asked before. *)
 module Asked = Hashtbl.Make (struct
   type t = (Poly.mono * Q.t) list list * (bool * (Poly.mono * Q.t) list) list
   let equal = ( = )
   let hash = Hashtbl.hash_param 100 1000
 end)
-let asked : bool Asked.t = Asked.create 1000
+let asked : (bool * int) Asked.t = Asked.create 1000
 
 (* The squares that stand in some statements, to help the search. *)
 let squares_in facts statements =
@@ -34,13 +35,16 @@ let squares_in facts statements =
 let cannot_be ?(hints = []) (known : Signs.known list) =
   let key = List.map Poly.M.bindings hints, List.map (fun { Signs.p; strict } -> (strict, Poly.M.bindings p)) known in
   match Asked.find_opt asked key with
-  | Some answer -> answer
+  | Some (answer, work) -> Q.spend work; answer
   | None ->
+      let before = !Q.left in
       let answer = match Q.within budget (fun () -> Search.find ~hints known) with
         | Some evidence -> Signs.impossible known evidence
         | None -> false
+        (* where it was not this question that took too much, nothing is learned about it *)
+        | exception Q.Too_large when !Q.left < 0 -> raise Q.Too_large
         | exception Q.Too_large -> false in
-      Asked.replace asked key answer;
+      Asked.replace asked key (answer, before - !Q.left);
       answer
 
 (* One comparison, whose parts all have a value. *)
@@ -49,6 +53,7 @@ let rec follows facts statement =
   | Apply ("true", []) -> true
   | Apply ("and", [ a; b ]) -> follows facts a && follows facts b
   | Apply ("or", [ a; b ]) -> follows facts a || follows facts b
+  | s when List.mem s facts -> true
   | s -> (
       match opposite s with
       | None -> false
@@ -97,8 +102,10 @@ let relation facts before after =
     if Poly.is_zero n || Poly.is_zero p then []
     else
       let roots q = List.filter (function Apply ("sqrt", _) -> true | _ -> false) (Poly.letters q) in
-      let by q = let f = Poly.frac (Poly.mul n q) (Poly.mul p q) in (f.num, f.den) in
-      by Poly.one :: List.map (fun r -> by (Poly.turned r n)) (roots n) @ List.map (fun r -> by (Poly.turned r p)) (roots p) in
+      let by q =
+        let below = Poly.mul p q in              (* it may be 0, as with sqrt(x^2) - x and its other root *)
+        if Poly.is_zero below then [] else let f = Poly.frac (Poly.mul n q) below in [ (f.num, f.den) ] in
+      by Poly.one @ List.concat_map (fun r -> by (Poly.turned r n)) (roots n) @ List.concat_map (fun r -> by (Poly.turned r p)) (roots p) in
   let ratios = List.filter (fun (r, s) -> Poly.equal (Poly.mul n s) (Poly.mul r p)) ratios in
   let follows from sides goal =
     Poly.is_zero goal

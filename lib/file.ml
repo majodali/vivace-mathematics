@@ -88,7 +88,7 @@ let show_problem p =
   add "problem: %s" p.title;
   if p.of_type <> "" then add "type: %s" p.of_type;
   if p.given <> [] then add "\ngiven:";
-  List.iter (fun g -> add "  %s" (Session.show_given g)) p.given;
+  List.iter (fun g -> add "  %s" (Text.plain (Session.show_given g))) p.given;
   let x, where = Check.unknown p in
   add "\nfind: every real %s where %s" x (Text.show where);
   Buffer.contents b

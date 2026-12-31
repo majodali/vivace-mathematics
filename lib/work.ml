@@ -41,6 +41,9 @@ let undo w = match w.past with
   | [] -> None
   | (last, before) :: r -> w.past <- r; w.session <- before; Some last
 
+(* Takes back that operation, counted from 1, and all after it. *)
+let rec back w number = if List.length w.past >= number then (ignore (undo w); back w number)
+
 (* Does the operations in turn, and stops at the first one refused. Gives what there
    is to show, and whether all were done. *)
 let perform w text =

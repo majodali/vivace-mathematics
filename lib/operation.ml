@@ -181,7 +181,14 @@ let not_0 e = not_ (equal e (real 0))
 let on_equation facts x op l r =
   let said = Text.said and ux = Name x in
   let x_ = said ux in
+  (* what stands under a root goes by powers of the unknown too *)
+  let rec under_roots e = match e with
+    | Apply ("sqrt", [ u ]) when mentions x u -> (match value u with
+        | f when is_whole f && not (Poly.hidden ux f.num) -> sqrt (Poly.to_expr ~about:x f.num) | _ -> e | exception _ -> e)
+    | Apply (o, args) -> Apply (o, List.map under_roots args)
+    | _ -> e in
   let done_ ?(needs = []) ?because s =
+    let s = if op = Swap then s else under_roots s in
     { gives = s; needs = List.filter (fun n -> names n <> []) needs; because } in
   let both f = equal (write x (f l)) (write x (f r)) in
   let quadratic () =
@@ -211,9 +218,13 @@ let on_equation facts x op l r =
   | Clear_fractions ->
       let under e = List.filter_map (function
         | Apply ("not", [ Apply ("equal", [ d; _ ]) ]) -> Some (value d) | _ -> None) (owes e) in
-      let least = List.fold_left (fun acc (d : Poly.frac) ->
-          match Poly.exact_div acc d.num, Poly.exact_div d.num acc with
-          | Some _, _ -> acc | None, Some _ -> d.num | None, None -> Poly.mul acc d.num) Poly.one (under l @ under r) in
+      let common = List.fold_left (fun acc d ->
+          match Poly.exact_div acc d, Poly.exact_div d acc with
+          | Some _, _ -> acc | None, Some _ -> d | None, None -> Poly.mul acc d) in
+      let least = common Poly.one (List.map (fun (d : Poly.frac) -> d.num) (under l @ under r)) in
+      (* a fraction that is squared needs more than what stands under it *)
+      let still e = not (is_whole (Poly.fmul (value e) { num = least; den = Poly.one })) in
+      let least = if still l || still r then common least [ (value l).den; (value r).den ] else least in
       (* and the numbers that are left under a line *)
       let numbers e = List.map snd (Poly.M.bindings (Poly.fmul (value e) { num = least; den = Poly.one }).num) in
       let by = Poly.to_expr ~about:x (Poly.scale (Q.clears (numbers l @ numbers r)) least) in
@@ -275,8 +286,12 @@ let on_equation facts x op l r =
         | None -> (
             match base r with
             | Some b -> (l, b)
-            | None -> refuse "neither side is a square%s" (match Poly.coefficients ux (Poly.difference l r).num with
-                | [| _; _; _ |] when is_whole (Poly.difference l r) && not (Poly.hidden ux (Poly.difference l r).num) -> ". You can complete the square" | _ -> "")) in
+            | None -> (
+                let d = Poly.difference l r in
+                match if is_whole d && not (Poly.hidden ux d.num) then Poly.coefficients ux d.num else [||] with
+                | [| c; b; a |] when Poly.is_zero b && Poly.is_const a -> (Poly.to_expr (Poly.scale (Q.inv (Q.neg (Poly.to_const a))) c), ux)   (* x^2 - a = 0 *)
+                | [| _; _; _ |] -> refuse "neither side is a square. You can complete the square"
+                | _ -> refuse "neither side is a square")) in
       if Poly.is_zero (value r).num then done_ (equal b (real 0))
       else if Check.holds facts (less r (real 0)) then
         done_ ~because:(Printf.sprintf "a square is never below 0, and %s is" (said r)) false_
@@ -285,6 +300,9 @@ let on_equation facts x op l r =
         let f = value r in
         let s = match if is_whole f then square_root f.num else None with
           | Some s -> s |> Poly.to_expr ~about:x
+          (* both signs are taken, so it is no matter what sign the bottom has *)
+          | None when not (is_whole f) ->
+              Poly.write ~about:x (value O.(sqrt (Poly.to_expr (Poly.mul f.num f.den)) / Poly.to_expr f.den))
           | None -> Poly.write ~about:x (value (sqrt r)) in
         done_ ~needs:[ at_most (real 0) r ] (either (equal b s) (equal b (write x (scale (Q.int (-1)) (side s)))))
       end)
@@ -292,6 +310,7 @@ let on_equation facts x op l r =
       let sq e =
         let f = value e in
         match e with
+        | Apply ("sqrt", [ u ]) when not (is_whole (value u)) -> refuse "%s is the root of a fraction with a letter under the line, and the checker cannot square that yet" (said e)
         | Apply ("sqrt", [ u ]) -> u
         | _ when is_whole f && one_term f.num -> Poly.to_expr ~about:x (Poly.mul f.num f.num)
         | _ -> let p = Poly.fmul f f in if is_whole p && is_whole f && Poly.M.cardinal p.num <= Poly.M.cardinal f.num then Poly.to_expr ~about:x p.num else power e 2 in
